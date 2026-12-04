@@ -46,3 +46,7 @@ Berikut adalah linimasa pengembangan proyek **Readoir** berdasarkan riwayat git 
 
 ### 📅 Minggu 11 (26 November – 2 Desember 2026)
 - **Finalisasi SRS & Inisiasi Repositori API** ([`0113_API_Readoir`](https://github.com/RizqiMaulana14/0113_API_Readoir): `7fb6969`): Pengumpulan dokumen `Readoir_SRS_0113.pdf` (28 Nov), pembuatan repositori backend, penyusunan skema PostgreSQL (`schema.sql`), serta setup Express.js dan modul autentikasi JWT (`register`, `login`, `refresh`, `logout`).
+
+### 📅 Minggu 12 (3 Desember – 9 Desember 2026)
+- **Konfigurasi Dependensi & Izin Aplikasi Android** (`b4e4555`, `1642723`, `cb23f66`, `eaa1de8`, `ccc0ccb`, `6a731b6`, `f766ecf`, `72ffeba`, `57c8fa6`, `be8b388`, `e1b1517`, `6f71ec6`, `9589dc0`, `545303b`, `bb78313`): Penambahan plugin `kotlin-serialization`, dependensi Lifecycle/ViewModel Compose, Navigation Compose, Retrofit + OkHttp + Kotlinx Serialization, Material Icons Extended, Coil Compose, serta konfigurasi izin internet pada `AndroidManifest.xml`.
+- **Implementasi Skema Database & API Autentikasi** ( 0113_API_Readoir: df6ce1e , 584ef26 , 07bc20f ) : Pembuatan schema.sql (7 tabel sesuai Kamus Data SRS), setup server Express.js + koneksi PostgreSQL (pg), serta implementasi modul autentikasi JWT (register, login, refresh, logout, me).
