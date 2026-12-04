@@ -40,3 +40,6 @@ Berikut adalah linimasa pengembangan proyek **Readoir** berdasarkan riwayat git 
 ### 📅 Minggu 9 (12 November – 18 November 2026)
 - **Mencari judul untuk projek akhir**. Readoir.
 - **Inisiasi Proyek & Repositori Mobile** (`b953a55`): Penentuan judul dan konsep aplikasi *Readoir* (Personal Book Library, Reading Tracker, Journal & Statistics), serta inisialisasi proyek Android Jetpack Compose pada repositori `0113_Readoir`.
+
+### 📅 Minggu 10 (19 November – 25 November 2026)
+- **Analisis Kebutuhan & Perancangan Sistem (Dokumentasi)**: Penyusunan rancangan Use Case Diagram, Activity Diagram seluruh modul CRUDS, arsitektur MVVM, Entity Relationship Diagram (ERD), Relasi Antar Tabel (RAT), dan Kamus Data untuk 7 tabel utama.
