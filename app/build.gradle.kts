@@ -60,3 +60,8 @@ dependencies {
     implementation(libs.navigation.compose)
     implementation(libs.androidx.compose.icons.extended)
 
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.serialization)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging)
