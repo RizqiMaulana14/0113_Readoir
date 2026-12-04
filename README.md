@@ -43,3 +43,6 @@ Berikut adalah linimasa pengembangan proyek **Readoir** berdasarkan riwayat git 
 
 ### 📅 Minggu 10 (19 November – 25 November 2026)
 - **Analisis Kebutuhan & Perancangan Sistem (Dokumentasi)**: Penyusunan rancangan Use Case Diagram, Activity Diagram seluruh modul CRUDS, arsitektur MVVM, Entity Relationship Diagram (ERD), Relasi Antar Tabel (RAT), dan Kamus Data untuk 7 tabel utama.
+
+### 📅 Minggu 11 (26 November – 2 Desember 2026)
+- **Finalisasi SRS & Inisiasi Repositori API** ([`0113_API_Readoir`](https://github.com/RizqiMaulana14/0113_API_Readoir): `7fb6969`): Pengumpulan dokumen `Readoir_SRS_0113.pdf` (28 Nov), pembuatan repositori backend, penyusunan skema PostgreSQL (`schema.sql`), serta setup Express.js dan modul autentikasi JWT (`register`, `login`, `refresh`, `logout`).
