@@ -1,5 +1,4 @@
 # Readoir — Personal Digital Library & Reading Tracker (Android)
-
 **Readoir** adalah aplikasi mobile Android berbasis **Jetpack Compose** yang dirancang untuk membantu pengguna mengelola koleksi buku pribadi, mengklasifikasikan buku berdasarkan kategori, mencatat sesi aktivitas membaca (*Reading Tracker*), menulis jurnal & kutipan beserta lampiran lokal (*Reading Journal*), memberikan penilaian & ulasan (*Rating & Review*), serta memantau statistik kebiasaan membaca (*Reading Statistics*).
 
 ---
@@ -36,25 +35,11 @@
 
 ## 4. Progress Mingguan (Weekly Progress)
 
-Berikut adalah linimasa pengembangan proyek **Readoir** berdasarkan riwayat *git commit* dan tahapan perancangan:
 
 ### 📅 Minggu 9 (12 November – 18 November 2026)
-- **Penentuan Judul & Inisiasi Proyek Android** ( `b953a55` ) : Penentuan konsep dan judul proyek akhir *Readoir* serta inisialisasi proyek Android Jetpack Compose pada repositori `0113_Readoir`.
 
 ### 📅 Minggu 10 (19 November – 25 November 2026)
-- **Analisis Kebutuhan & Perancangan Sistem (SRS)** : Penyusunan Use Case Diagram, Activity Diagram seluruh modul CRUDS, rancangan arsitektur MVVM, Entity Relationship Diagram (ERD), Relasi Antar Tabel (RAT), dan Kamus Data untuk 7 tabel utama.
 
 ### 📅 Minggu 11 (26 November – 2 Desember 2026)
-- **Finalisasi SRS & Inisiasi Repositori API** ( [`0113_API_Readoir`](https://github.com/RizqiMaulana14/0113_API_Readoir): `7fb6969` ) : Finalisasi dan pengumpulan dokumen `Readoir_SRS_0113.pdf` pada 28 November 2026 serta inisialisasi awal repositori backend API `0113_API_Readoir`.
 
 ### 📅 Minggu 12 (3 Desember – 9 Desember 2026)
-- **Konfigurasi Dependensi, Plugin & Izin Aplikasi Android** ( `b4e4555` , `1642723` , `cb23f66` , `eaa1de8` , `ccc0ccb` , `6a731b6` , `f766ecf` , `72ffeba` , `57c8fa6` , `be8b388` , `e1b1517` , `6f71ec6` , `9589dc0` , `545303b` , `bb78313` ) : Penambahan dependensi MVVM/Lifecycle, Navigation Compose, Retrofit + OkHttp + Kotlinx Serialization, Material Icons Extended, Coil Compose, aktivasi plugin `kotlin-serialization`, serta konfigurasi izin internet di `AndroidManifest.xml`.
-- **Implementasi Skema Database & API Autentikasi** ( [`0113_API_Readoir`](https://github.com/RizqiMaulana14/0113_API_Readoir): `df6ce1e` , `584ef26` , `07bc20f` ) : Pembuatan `schema.sql` (7 tabel sesuai Kamus Data SRS), setup server Express.js + koneksi PostgreSQL (`pg`), serta implementasi modul autentikasi JWT (`register`, `login`, `refresh`, `logout`, `me`).
-
-### 📅 Minggu 13 (10 Desember – 16 Desember 2026)
-- **Konfigurasi Tema, Orientasi & Aplikasi Utama** ( `04b8a69` , `ee5c7a6` , `0cf74a9` , `1130166` , `beb4f18` , `42ebb98` ) : Penambahan kelas `AplikasiReadoir`, penguncian orientasi *portrait*, penyesuaian skema warna Material Design 3 (*Deep Emerald* & *Light Neutral*) sesuai SRS, serta integrasi `ReadoirApp` pada `MainActivity`.
-- **Fondasi Jaringan, Token JWT & Komponen UI Global** ( `2f3f0d3` , `a137e42` , `9e581e6` , `ada94dd` , `fe05f26` , `d02cee1` , `158881e` , `6220e9b` ) : Implementasi `DataAuth`, `ServiceApiReadoir`, `TokenManager`, `AuthInterceptor`, `TokenAuthenticator` (auto-refresh JWT), `AppContainer`, `RepositoryAuth`, serta komponen UI global (`ReadoirTopAppBar`, `AppSearchBar`, `StatusBadge`, `BookCoverImage`, `LoadingIndicator`, `ErrorView`, `EmptyStateView`, `ConfirmActionDialog`).
-- **Sistem Autentikasi, Beranda, Profil & Navigasi** ( `38e80c0` , `8316761` , `3541be6` , `cad54d6` , `8209716` , `b39359f` , `48a0865` , `5edd362` , `22c4c4d` , `0ff53fb` ) : Implementasi `AuthViewModel`, `PenyediaViewModel`, `PetaNavigasi` + *Bottom Navigation Bar*, `HalamanSplash`, `HalamanLogin`, `HalamanRegister`, `HalamanHome`, dan `HalamanProfile` (logout dengan konfirmasi).
-- **Modul Category Management (CRUDS)** ( `557cc6b` , `b8dbbb6` , `ea4f9b2` , `13604b6` , `3d3408b` ) : Implementasi `DataCategory`, `RepositoryCategory`, `CategoryViewModel`, `HalamanKategori` (daftar, cari, tambah, edit, hapus), dan `HalamanDetailKategori` (daftar buku dalam kategori).
-- **Modul Digital Library (CRUDS & Google Books API)** ( `81d45ca` , `10e9d7d` , `e5bee2b` , `5630046` , `b6d39bf` , `35bfdfc` ) : Implementasi `DataBook`, `RepositoryBook`, `LibraryViewModel`, `HalamanLibrary` (filter 4 status & pencarian), `HalamanDetailBuku`, serta `HalamanTambahEditBuku` (input manual, pencarian otomatis via Google Books API, dan pilih multi-kategori).
-- **Integrasi Backend Category & Digital Library** ( [`0113_API_Readoir`](https://github.com/RizqiMaulana14/0113_API_Readoir): `bf54d35` , `9273f89` , `b375bd2` , `0c72456` ) : Penambahan endpoint CRUDS `categories` dan `books` (termasuk relasi `book_categories` dan proxy Google Books API) pada backend API.
