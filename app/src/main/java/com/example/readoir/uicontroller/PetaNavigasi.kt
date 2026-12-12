@@ -1,0 +1,304 @@
+package com.example.readoir.uicontroller
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.readoir.uicontroller.routes.DestinasiDetailBuku
+import com.example.readoir.uicontroller.routes.DestinasiDetailKategori
+import com.example.readoir.uicontroller.routes.DestinasiEditBuku
+import com.example.readoir.uicontroller.routes.DestinasiHome
+import com.example.readoir.uicontroller.routes.DestinasiJournal
+import com.example.readoir.uicontroller.routes.DestinasiKategori
+import com.example.readoir.uicontroller.routes.DestinasiLibrary
+import com.example.readoir.uicontroller.routes.DestinasiLogin
+import com.example.readoir.uicontroller.routes.DestinasiProfile
+import com.example.readoir.uicontroller.routes.DestinasiRegister
+import com.example.readoir.uicontroller.routes.DestinasiSplash
+import com.example.readoir.uicontroller.routes.DestinasiTambahBuku
+import com.example.readoir.uicontroller.routes.DestinasiTracker
+import com.example.readoir.view.HalamanDetailBuku
+import com.example.readoir.view.HalamanDetailKategori
+import com.example.readoir.view.HalamanHome
+import com.example.readoir.view.HalamanKategori
+import com.example.readoir.view.HalamanLibrary
+import com.example.readoir.view.HalamanLogin
+import com.example.readoir.view.HalamanProfile
+import com.example.readoir.view.HalamanRegister
+import com.example.readoir.view.HalamanSplash
+import com.example.readoir.view.HalamanTambahEditBuku
+import com.example.readoir.view.ReadoirTopAppBar
+import com.example.readoir.viewmodel.AuthViewModel
+import com.example.readoir.viewmodel.CategoryViewModel
+import com.example.readoir.viewmodel.LibraryViewModel
+import com.example.readoir.viewmodel.PenyediaViewModel
+
+private data class BottomNavItem(
+    val route: String,
+    val label: String,
+    val icon: ImageVector
+)
+
+@Composable
+fun ReadoirApp(
+    navController: NavHostController = rememberNavController(),
+    authViewModel: AuthViewModel = viewModel(factory = PenyediaViewModel.Factory),
+    libraryViewModel: LibraryViewModel = viewModel(factory = PenyediaViewModel.Factory),
+    categoryViewModel: CategoryViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val isLoggedIn by authViewModel.isLoggedIn.collectAsState()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    val bottomNavItems = listOf(
+        BottomNavItem(DestinasiHome.route, "Beranda", Icons.Default.Home),
+        BottomNavItem(DestinasiLibrary.route, "Buku", Icons.AutoMirrored.Filled.LibraryBooks),
+        BottomNavItem(DestinasiTracker.route, "Tracker", Icons.Default.Timer),
+        BottomNavItem(DestinasiJournal.route, "Jurnal", Icons.Default.Book),
+        BottomNavItem(DestinasiProfile.route, "Profil", Icons.Default.Person)
+    )
+
+    val mainTabRoutes = bottomNavItems.map { it.route }
+    val showMainChrome = currentRoute in mainTabRoutes
+
+    LaunchedEffect(isLoggedIn, currentRoute) {
+        if (!isLoggedIn && currentRoute != null &&
+            currentRoute != DestinasiSplash.route &&
+            currentRoute != DestinasiLogin.route &&
+            currentRoute != DestinasiRegister.route
+        ) {
+            navController.navigate(DestinasiLogin.route) {
+                popUpTo(0) { inclusive = true }
+            }
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            if (showMainChrome) {
+                val title = bottomNavItems.firstOrNull { it.route == currentRoute }?.label ?: "Readoir"
+                ReadoirTopAppBar(
+                    title = title,
+                    canNavigateBack = false
+                )
+            }
+        },
+        bottomBar = {
+            if (showMainChrome) {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ) {
+                    bottomNavItems.forEach { item ->
+                        NavigationBarItem(
+                            selected = currentRoute == item.route,
+                            onClick = {
+                                navController.navigate(item.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(item.icon, contentDescription = item.label) },
+                            label = { Text(item.label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = DestinasiSplash.route,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(DestinasiSplash.route) {
+                HalamanSplash(
+                    isLoggedIn = isLoggedIn,
+                    onNavigateToHome = {
+                        navController.navigate(DestinasiHome.route) {
+                            popUpTo(DestinasiSplash.route) { inclusive = true }
+                        }
+                    },
+                    onNavigateToLogin = {
+                        navController.navigate(DestinasiLogin.route) {
+                            popUpTo(DestinasiSplash.route) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            composable(DestinasiLogin.route) {
+                HalamanLogin(
+                    authViewModel = authViewModel,
+                    onLoginSuccess = {
+                        navController.navigate(DestinasiHome.route) {
+                            popUpTo(DestinasiLogin.route) { inclusive = true }
+                        }
+                    },
+                    onNavigateToRegister = {
+                        navController.navigate(DestinasiRegister.route)
+                    }
+                )
+            }
+
+            composable(DestinasiRegister.route) {
+                HalamanRegister(
+                    authViewModel = authViewModel,
+                    onRegisterSuccess = { navController.popBackStack() },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(DestinasiHome.route) {
+                HalamanHome(
+                    authViewModel = authViewModel,
+                    onOpenLibrary = { navController.navigate(DestinasiLibrary.route) },
+                    onOpenCategories = { navController.navigate(DestinasiKategori.route) },
+                    onOpenTracker = { navController.navigate(DestinasiTracker.route) },
+                    onOpenJournal = { navController.navigate(DestinasiJournal.route) },
+                    onOpenStatistics = { navController.navigate(DestinasiProfile.route) }
+                )
+            }
+
+            composable(DestinasiLibrary.route) {
+                HalamanLibrary(
+                    libraryViewModel = libraryViewModel,
+                    onBookClick = { bookId ->
+                        navController.navigate("${DestinasiDetailBuku.route}/$bookId")
+                    },
+                    onAddBookClick = {
+                        navController.navigate(DestinasiTambahBuku.route)
+                    },
+                    onOpenCategories = {
+                        navController.navigate(DestinasiKategori.route)
+                    }
+                )
+            }
+
+            composable(
+                route = DestinasiDetailBuku.routeWithArgs,
+                arguments = listOf(navArgument(DestinasiDetailBuku.bookIdArg) { type = NavType.IntType })
+            ) { backStackEntry ->
+                val bookId = backStackEntry.arguments?.getInt(DestinasiDetailBuku.bookIdArg) ?: 0
+                HalamanDetailBuku(
+                    bookId = bookId,
+                    libraryViewModel = libraryViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onEditClick = { id ->
+                        navController.navigate("${DestinasiEditBuku.route}/$id")
+                    }
+                )
+            }
+
+            composable(DestinasiTambahBuku.route) {
+                HalamanTambahEditBuku(
+                    bookId = null,
+                    libraryViewModel = libraryViewModel,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(
+                route = DestinasiEditBuku.routeWithArgs,
+                arguments = listOf(navArgument(DestinasiEditBuku.bookIdArg) { type = NavType.IntType })
+            ) { backStackEntry ->
+                val bookId = backStackEntry.arguments?.getInt(DestinasiEditBuku.bookIdArg) ?: 0
+                HalamanTambahEditBuku(
+                    bookId = bookId,
+                    libraryViewModel = libraryViewModel,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(DestinasiKategori.route) {
+                HalamanKategori(
+                    categoryViewModel = categoryViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onCategoryClick = { categoryId ->
+                        navController.navigate("${DestinasiDetailKategori.route}/$categoryId")
+                    }
+                )
+            }
+
+            composable(
+                route = DestinasiDetailKategori.routeWithArgs,
+                arguments = listOf(navArgument(DestinasiDetailKategori.categoryIdArg) { type = NavType.IntType })
+            ) { backStackEntry ->
+                val categoryId = backStackEntry.arguments?.getInt(DestinasiDetailKategori.categoryIdArg) ?: 0
+                HalamanDetailKategori(
+                    categoryId = categoryId,
+                    categoryViewModel = categoryViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onBookClick = { bookId ->
+                        navController.navigate("${DestinasiDetailBuku.route}/$bookId")
+                    }
+                )
+            }
+
+            composable(DestinasiTracker.route) {
+                PlaceholderTabScreen("Modul Reading Tracker (segera hadir)")
+            }
+
+            composable(DestinasiJournal.route) {
+                PlaceholderTabScreen("Modul Reading Journal (segera hadir)")
+            }
+
+            composable(DestinasiProfile.route) {
+                HalamanProfile(
+                    authViewModel = authViewModel,
+                    onOpenCategories = { navController.navigate(DestinasiKategori.route) },
+                    onOpenReviews = { navController.navigate(DestinasiLibrary.route) },
+                    onOpenStatistics = { navController.navigate(DestinasiHome.route) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderTabScreen(text: String) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text = text)
+    }
+}
