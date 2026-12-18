@@ -61,6 +61,51 @@ object DestinasiTracker : DestinasiNavigasi {
     override val title = "Pelacak"
 }
 
+object DestinasiDetailTracker : DestinasiNavigasi {
+    override val route = "tracker_detail"
+    override val title = "Detail Aktivitas Membaca"
+    const val sessionIdArg = "sessionId"
+    val routeWithArgs = "$route/{$sessionIdArg}"
+}
+
+object DestinasiTambahTracker : DestinasiNavigasi {
+    override val route = "tracker_add"
+    override val title = "Tambah Aktivitas Membaca"
+}
+
+object DestinasiEditTracker : DestinasiNavigasi {
+    override val route = "tracker_edit"
+    override val title = "Edit Aktivitas Membaca"
+    const val sessionIdArg = "sessionId"
+    val routeWithArgs = "$route/{$sessionIdArg}"
+}
+
+object DestinasiReview : DestinasiNavigasi {
+    override val route = "reviews"
+    override val title = "Rating & Ulasan"
+}
+
+object DestinasiDetailReview : DestinasiNavigasi {
+    override val route = "review_detail"
+    override val title = "Detail Rating & Ulasan"
+    const val reviewIdArg = "reviewId"
+    val routeWithArgs = "$route/{$reviewIdArg}"
+}
+
+object DestinasiTambahReview : DestinasiNavigasi {
+    override val route = "review_add"
+    override val title = "Tambah Rating & Ulasan"
+    const val bookIdArg = "bookId"
+    val routeWithOptionalBook = "$route?$bookIdArg={$bookIdArg}"
+}
+
+object DestinasiEditReview : DestinasiNavigasi {
+    override val route = "review_edit"
+    override val title = "Edit Rating & Ulasan"
+    const val reviewIdArg = "reviewId"
+    val routeWithArgs = "$route/{$reviewIdArg}"
+}
+
 object DestinasiJournal : DestinasiNavigasi {
     override val route = "journal"
     override val title = "Jurnal"
