@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -53,7 +54,9 @@ fun HalamanDetailBuku(
     bookId: Int,
     libraryViewModel: LibraryViewModel,
     onNavigateBack: () -> Unit,
-    onEditClick: (Int) -> Unit
+    onEditClick: (Int) -> Unit,
+    onAddReviewClick: (Int) -> Unit = {},
+    onOpenReviewDetail: (Int) -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -274,8 +277,10 @@ fun HalamanDetailBuku(
                         }
                     }
 
-                    book.review?.let { rev ->
+                    val rev = book.review
+                    if (rev != null) {
                         Card(
+                            onClick = { onOpenReviewDetail(rev.id_review) },
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             modifier = Modifier.fillMaxWidth()
@@ -306,11 +311,25 @@ fun HalamanDetailBuku(
                                     )
                                 }
                                 Text(
-                                    text = "Tanggal ulasan: ${rev.tanggal_ulasan}",
+                                    text = "Tanggal ulasan: ${rev.tanggal_ulasan} • Ketuk untuk kelola",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = { onAddReviewClick(book.id_book) },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = null,
+                                tint = AmberAccent
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Beri Rating & Ulasan Buku Ini")
                         }
                     }
                 }
