@@ -11,11 +11,29 @@ import com.example.readoir.modeldata.CategoryListResponse
 import com.example.readoir.modeldata.CategoryMutationResponse
 import com.example.readoir.modeldata.CategoryRequest
 import com.example.readoir.modeldata.GoogleBooksResponse
+import com.example.readoir.modeldata.JournalDeleteResponse
+import com.example.readoir.modeldata.JournalDetailResponse
+import com.example.readoir.modeldata.JournalListResponse
+import com.example.readoir.modeldata.JournalMutationResponse
+import com.example.readoir.modeldata.JournalRequest
 import com.example.readoir.modeldata.LoginRequest
 import com.example.readoir.modeldata.LoginResponse
 import com.example.readoir.modeldata.ProfileResponse
+import com.example.readoir.modeldata.ReadingSessionDeleteResponse
+import com.example.readoir.modeldata.ReadingSessionDetailResponse
+import com.example.readoir.modeldata.ReadingSessionListResponse
+import com.example.readoir.modeldata.ReadingSessionMutationResponse
+import com.example.readoir.modeldata.ReadingSessionRequest
 import com.example.readoir.modeldata.RegisterRequest
 import com.example.readoir.modeldata.RegisterResponse
+import com.example.readoir.modeldata.ReviewCreateRequest
+import com.example.readoir.modeldata.ReviewDeleteResponse
+import com.example.readoir.modeldata.ReviewDetailResponse
+import com.example.readoir.modeldata.ReviewListResponse
+import com.example.readoir.modeldata.ReviewMutationResponse
+import com.example.readoir.modeldata.ReviewUpdateRequest
+import com.example.readoir.modeldata.StatisticsResponse
+import com.example.readoir.modeldata.UnreviewedBooksResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -85,4 +103,53 @@ interface ServiceApiReadoir {
 
     @DELETE("books/{id}")
     suspend fun deleteBook(@Path("id") id: Int): Response<BookDeleteResponse>
+
+    // Reading Tracker
+    @GET("reading-sessions")
+    suspend fun getReadingSessions(
+        @Query("search") search: String? = null,
+        @Query("id_book") idBook: Int? = null
+    ): Response<ReadingSessionListResponse>
+
+    @GET("reading-sessions/{id}")
+    suspend fun getReadingSessionById(@Path("id") id: Int): Response<ReadingSessionDetailResponse>
+
+    @POST("reading-sessions")
+    suspend fun createReadingSession(
+        @Body request: ReadingSessionRequest
+    ): Response<ReadingSessionMutationResponse>
+
+    @PUT("reading-sessions/{id}")
+    suspend fun updateReadingSession(
+        @Path("id") id: Int,
+        @Body request: ReadingSessionRequest
+    ): Response<ReadingSessionMutationResponse>
+
+    @DELETE("reading-sessions/{id}")
+    suspend fun deleteReadingSession(@Path("id") id: Int): Response<ReadingSessionDeleteResponse>
+
+    // Rating & Review
+    @GET("reviews/unreviewed-books")
+    suspend fun getUnreviewedBooks(): Response<UnreviewedBooksResponse>
+
+    @GET("reviews")
+    suspend fun getReviews(
+        @Query("search") search: String? = null
+    ): Response<ReviewListResponse>
+
+    @GET("reviews/{id}")
+    suspend fun getReviewById(@Path("id") id: Int): Response<ReviewDetailResponse>
+
+    @POST("reviews")
+    suspend fun createReview(@Body request: ReviewCreateRequest): Response<ReviewMutationResponse>
+
+    @PUT("reviews/{id}")
+    suspend fun updateReview(
+        @Path("id") id: Int,
+        @Body request: ReviewUpdateRequest
+    ): Response<ReviewMutationResponse>
+
+    @DELETE("reviews/{id}")
+    suspend fun deleteReview(@Path("id") id: Int): Response<ReviewDeleteResponse>
+
 }
