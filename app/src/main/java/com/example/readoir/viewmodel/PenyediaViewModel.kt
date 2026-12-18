@@ -24,6 +24,18 @@ object PenyediaViewModel {
                 aplikasiReadoir().container.repositoryCategory
             )
         }
+        initializer {
+            TrackerViewModel(
+                aplikasiReadoir().container.repositoryTracker,
+                aplikasiReadoir().container.repositoryBook
+            )
+        }
+        initializer {
+            ReviewViewModel(
+                aplikasiReadoir().container.repositoryReview
+            )
+        }
+
     }
 }
 
