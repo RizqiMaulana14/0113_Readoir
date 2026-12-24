@@ -12,7 +12,7 @@
 - **Networking & Serialization**: Retrofit, OkHttp, `kotlinx-serialization-json`
 - **Image Loading**: Coil Compose
 - **Local File Storage**: App-specific Internal Storage (`filesDir`) untuk lampiran jurnal
-- **Backend API**: [`0113_API_Readoir`](https://github.com/RizqiMaulana14/0113_API_Readoir) (Node.js, Express.js, PostgreSQL Cloud)
+- **Backend API**: [`0113_API_Readoir`](https://github.com/RizqiMaulana14/0113_API_Readoir) (Node.js, Express.js, Sequelize ORM, PostgreSQL Cloud)
 
 ---
 
@@ -57,4 +57,11 @@ Berikut adalah linimasa pengembangan proyek **Readoir** berdasarkan riwayat *git
 - **Sistem Autentikasi, Beranda, Profil & Navigasi** ( `38e80c0` , `8316761` , `3541be6` , `cad54d6` , `8209716` , `b39359f` , `48a0865` , `5edd362` , `22c4c4d` , `0ff53fb` ) : Implementasi `AuthViewModel`, `PenyediaViewModel`, `PetaNavigasi` + *Bottom Navigation Bar*, `HalamanSplash`, `HalamanLogin`, `HalamanRegister`, `HalamanHome`, dan `HalamanProfile` (logout dengan konfirmasi).
 - **Modul Category Management (CRUDS)** ( `557cc6b` , `b8dbbb6` , `ea4f9b2` , `13604b6` , `3d3408b` ) : Implementasi `DataCategory`, `RepositoryCategory`, `CategoryViewModel`, `HalamanKategori` (daftar, cari, tambah, edit, hapus), dan `HalamanDetailKategori` (daftar buku dalam kategori).
 - **Modul Digital Library (CRUDS & Google Books API)** ( `81d45ca` , `10e9d7d` , `e5bee2b` , `5630046` , `b6d39bf` , `35bfdfc` ) : Implementasi `DataBook`, `RepositoryBook`, `LibraryViewModel`, `HalamanLibrary` (filter 4 status & pencarian), `HalamanDetailBuku`, serta `HalamanTambahEditBuku` (input manual, pencarian otomatis via Google Books API, dan pilih multi-kategori).
-- **Integrasi Backend Category & Digital Library** ( [`0113_API_Readoir`](https://github.com/RizqiMaulana14/0113_API_Readoir): `bf54d35` , `9273f89` , `b375bd2` , `0c72456` ) : Penambahan endpoint CRUDS `categories` dan `books` (termasuk relasi `book_categories` dan proxy Google Books API) pada backend API.
+- **Integrasi Backend Category, Digital Library & Migrasi Sequelize** ( [`0113_API_Readoir`](https://github.com/RizqiMaulana14/0113_API_Readoir): `bf54d35` , `9273f89` , `b375bd2` , `0c72456` , `a39b01b` , `400b4ca` ) : Penambahan endpoint CRUDS `categories` dan `books` (termasuk relasi `book_categories` dan proxy Google Books API), serta migrasi lapisan database backend ke **Sequelize ORM** dengan 7 model sesuai Kamus Data SRS.
+
+### 📅 Minggu 14 (17 Desember – 23 Desember 2026)
+- **Modul Reading Tracker (CRUDS)** ( `767cd9d` , `5000ef2` , `fbcb9e7` , `35840b1` , `dd7487f` , `3d47f0b` ) : Implementasi `DataReadingSession`, `RepositoryTracker`, `TrackerViewModel`, `HalamanTracker` (daftar riwayat sesi membaca, pencarian & notifikasi), `HalamanDetailTracker` (detail sesi, navigasi ke detail buku, edit & hapus), serta `HalamanTambahEditTracker` (pemilihan buku, tanggal, halaman awal–akhir & durasi).
+- **Modul Rating & Review (CRUDS)** ( `2e27e54` , `c27eb12` , `a93ce3a` , `a2fd033` , `0cb37f6` , `f931328` , `d837b38` ) : Implementasi `DataReview`, `RepositoryReview`, `ReviewViewModel`, `HalamanReview` (daftar ulasan & skor 1–10), `HalamanDetailReview`, `HalamanTambahEditReview`, serta integrasi aksi tambah/kelola ulasan pada `HalamanDetailBuku`.
+- **Integrasi API, Dependency Injection & Navigasi Tracker dan Review** ( `856fec3` , `e54601c` , `10c9344` , `f984562` , `a50fefe` ) : Penambahan endpoint `reading-sessions` & `reviews` pada `ServiceApiReadoir`, registrasi repositori pada `AppContainer`, initializer ViewModel pada `PenyediaViewModel`, serta penambahan destinasi & rute navigasi modul Tracker dan Review pada `PetaNavigasi`.
+- **Pondasi Modul Reading Journal & Local File Storage** ( `873143e` , `f93b3d5` , `73c4b05` ) : Implementasi `LocalFileHelper` untuk manajemen penyimpanan file lampiran lokal (`filesDir`), `DataJournal`, serta `RepositoryJournal`.
+- **Integrasi Backend Reading Journal, Rating & Review, dan Reading Tracker** ( [`0113_API_Readoir`](https://github.com/RizqiMaulana14/0113_API_Readoir): `4af69ff` , `c9239df` , `867c982` , `3e6f16d` ) : Penambahan endpoint CRUDS `/api/journals`, `/api/reviews`, dan `/api/reading-sessions` (termasuk sinkronisasi progres baca transaksional) serta pembaruan dokumentasi migrasi Sequelize pada backend API.
