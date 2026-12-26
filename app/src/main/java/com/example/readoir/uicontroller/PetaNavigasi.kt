@@ -96,7 +96,9 @@ fun ReadoirApp(
     libraryViewModel: LibraryViewModel = viewModel(factory = PenyediaViewModel.Factory),
     categoryViewModel: CategoryViewModel = viewModel(factory = PenyediaViewModel.Factory),
     trackerViewModel: TrackerViewModel = viewModel(factory = PenyediaViewModel.Factory),
-    reviewViewModel: ReviewViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    reviewViewModel: ReviewViewModel = viewModel(factory = PenyediaViewModel.Factory),
+    journalViewModel: JournalViewModel = viewModel(factory = PenyediaViewModel.Factory),
+    statisticsViewModel: StatisticsViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val isLoggedIn by authViewModel.isLoggedIn.collectAsState()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -213,7 +215,21 @@ fun ReadoirApp(
                 )
             }
 
-
+            composable(DestinasiHome.route) {
+                HalamanHome(
+                    authViewModel = authViewModel,
+                    statisticsViewModel = statisticsViewModel,
+                    onOpenLibrary = { navigateToTab(DestinasiLibrary.route) },
+                    onOpenCategories = { navController.navigate(DestinasiKategori.route) },
+                    onOpenTracker = { navigateToTab(DestinasiTracker.route) },
+                    onOpenJournal = { navigateToTab(DestinasiJournal.route) },
+                    onOpenReviews = { navController.navigate(DestinasiReview.route) },
+                    onOpenStatistics = { navController.navigate(DestinasiStatistik.route) },
+                    onOpenBookDetail = { bookId ->
+                        navController.navigate("${DestinasiDetailBuku.route}/$bookId")
+                    }
+                )
+            }
 
             composable(DestinasiLibrary.route) {
                 HalamanLibrary(
@@ -409,9 +425,65 @@ fun ReadoirApp(
                 )
             }
 
+            composable(DestinasiJournal.route) {
+                HalamanJournal(
+                    journalViewModel = journalViewModel,
+                    onJournalClick = { journalId ->
+                        navController.navigate("${DestinasiDetailJournal.route}/$journalId")
+                    },
+                    onAddJournalClick = {
+                        navController.navigate(DestinasiTambahJournal.route)
+                    }
+                )
+            }
 
+            composable(
+                route = DestinasiDetailJournal.routeWithArgs,
+                arguments = listOf(navArgument(DestinasiDetailJournal.journalIdArg) { type = NavType.IntType })
+            ) { backStackEntry ->
+                val journalId = backStackEntry.arguments?.getInt(DestinasiDetailJournal.journalIdArg) ?: 0
+                HalamanDetailJournal(
+                    journalId = journalId,
+                    journalViewModel = journalViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onEditClick = { id ->
+                        navController.navigate("${DestinasiEditJournal.route}/$id")
+                    },
+                    onOpenBookDetail = { bookId ->
+                        navController.navigate("${DestinasiDetailBuku.route}/$bookId")
+                    }
+                )
+            }
 
+            composable(DestinasiTambahJournal.route) {
+                HalamanTambahEditJournal(
+                    journalId = null,
+                    journalViewModel = journalViewModel,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
 
+            composable(
+                route = DestinasiEditJournal.routeWithArgs,
+                arguments = listOf(navArgument(DestinasiEditJournal.journalIdArg) { type = NavType.IntType })
+            ) { backStackEntry ->
+                val journalId = backStackEntry.arguments?.getInt(DestinasiEditJournal.journalIdArg) ?: 0
+                HalamanTambahEditJournal(
+                    journalId = journalId,
+                    journalViewModel = journalViewModel,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(DestinasiStatistik.route) {
+                HalamanStatistik(
+                    statisticsViewModel = statisticsViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onOpenBookDetail = { bookId ->
+                        navController.navigate("${DestinasiDetailBuku.route}/$bookId")
+                    }
+                )
+            }
 
             composable(DestinasiProfile.route) {
                 HalamanProfile(
