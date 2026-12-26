@@ -152,4 +152,31 @@ interface ServiceApiReadoir {
     @DELETE("reviews/{id}")
     suspend fun deleteReview(@Path("id") id: Int): Response<ReviewDeleteResponse>
 
+    // Reading Journal
+    @GET("journals")
+    suspend fun getJournals(
+        @Query("search") search: String? = null,
+        @Query("id_book") idBook: Int? = null
+    ): Response<JournalListResponse>
+
+    @GET("journals/{id}")
+    suspend fun getJournalById(@Path("id") id: Int): Response<JournalDetailResponse>
+
+    @POST("journals")
+    suspend fun createJournal(@Body request: JournalRequest): Response<JournalMutationResponse>
+
+    @PUT("journals/{id}")
+    suspend fun updateJournal(
+        @Path("id") id: Int,
+        @Body request: JournalRequest
+    ): Response<JournalMutationResponse>
+
+    @DELETE("journals/{id}")
+    suspend fun deleteJournal(@Path("id") id: Int): Response<JournalDeleteResponse>
+
+    // Reading Statistics
+    @GET("statistics")
+    suspend fun getStatistics(
+        @Query("period") period: String = "all"
+    ): Response<StatisticsResponse>
 }
