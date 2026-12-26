@@ -19,7 +19,8 @@ interface AppContainer {
     val repositoryBook: RepositoryBook
     val repositoryTracker: RepositoryTracker
     val repositoryReview: RepositoryReview
-
+    val repositoryJournal: RepositoryJournal
+    val repositoryStatistics: RepositoryStatistics
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -97,6 +98,19 @@ class DefaultAppContainer(context: Context) : AppContainer {
         )
     }
 
+    override val repositoryJournal: RepositoryJournal by lazy {
+        JaringanRepositoryJournal(
+            serviceApiReadoir = serviceApiReadoir,
+            json = json
+        )
+    }
+
+    override val repositoryStatistics: RepositoryStatistics by lazy {
+        JaringanRepositoryStatistics(
+            serviceApiReadoir = serviceApiReadoir,
+            json = json
+        )
+    }
 }
 
 class AplikasiReadoir : Application() {
