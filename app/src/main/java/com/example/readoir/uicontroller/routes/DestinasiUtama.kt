@@ -111,6 +111,30 @@ object DestinasiJournal : DestinasiNavigasi {
     override val title = "Jurnal"
 }
 
+object DestinasiDetailJournal : DestinasiNavigasi {
+    override val route = "journal_detail"
+    override val title = "Detail Jurnal Membaca"
+    const val journalIdArg = "journalId"
+    val routeWithArgs = "$route/{$journalIdArg}"
+}
+
+object DestinasiTambahJournal : DestinasiNavigasi {
+    override val route = "journal_add"
+    override val title = "Tambah Jurnal Membaca"
+}
+
+object DestinasiEditJournal : DestinasiNavigasi {
+    override val route = "journal_edit"
+    override val title = "Edit Jurnal Membaca"
+    const val journalIdArg = "journalId"
+    val routeWithArgs = "$route/{$journalIdArg}"
+}
+
+object DestinasiStatistik : DestinasiNavigasi {
+    override val route = "statistics"
+    override val title = "Statistik Membaca"
+}
+
 object DestinasiProfile : DestinasiNavigasi {
     override val route = "profile"
     override val title = "Profil"
