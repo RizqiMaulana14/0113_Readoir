@@ -206,7 +206,7 @@ fun HalamanDetailJournal(
                         }
                     }
 
-                    if (!journal.kutipan.isNullOrBlank()) {
+                    if (!journal.kutipan.isNullOrBlank() || journal.halaman_kutipan != null) {
                         Surface(
                             color = MaterialTheme.colorScheme.primaryContainer,
                             shape = RoundedCornerShape(14.dp),
@@ -233,12 +233,14 @@ fun HalamanDetailJournal(
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 }
-                                Text(
-                                    text = "\"${journal.kutipan}\"",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontStyle = FontStyle.Italic,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
+                                if (!journal.kutipan.isNullOrBlank()) {
+                                    Text(
+                                        text = "\"${journal.kutipan}\"",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontStyle = FontStyle.Italic,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
                             }
                         }
                     }
