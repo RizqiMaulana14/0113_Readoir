@@ -121,17 +121,20 @@ class TrackerViewModel(
             durasiMenitText.trim().toIntOrNull()
         }
         val dateRegex = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+        val today = todayDateString()
 
         val validationError = when {
             selectedBookId == null || selectedBookId <= 0 -> "Buku wajib dipilih"
-            !dateRegex.matches(trimmedDate) -> "Tanggal membaca harus berformat YYYY-MM-DD"
+            !dateRegex.matches(trimmedDate) || !isValidCalendarDate(trimmedDate) ->
+                "Tanggal membaca harus berupa tanggal valid (YYYY-MM-DD)"
+            trimmedDate > today -> "Tanggal membaca tidak boleh melebihi hari ini"
             startPage == null || startPage < 0 -> "Halaman awal wajib diisi (angka >= 0)"
             endPage == null || endPage < 0 -> "Halaman akhir wajib diisi (angka >= 0)"
             endPage < startPage -> "Halaman akhir tidak boleh lebih kecil dari halaman awal"
             totalBookPages != null && totalBookPages > 0 && endPage > totalBookPages ->
                 "Halaman akhir tidak boleh melebihi total halaman buku ($totalBookPages)"
-            durasiMenitText.trim().isNotEmpty() && (duration == null || duration < 0) ->
-                "Durasi membaca harus berupa angka >= 0"
+            durasiMenitText.trim().isNotEmpty() && (duration == null || duration !in 1..1440) ->
+                "Durasi membaca harus antara 1 hingga 1440 menit (maksimal 24 jam)"
             else -> null
         }
 
@@ -199,5 +202,24 @@ class TrackerViewModel(
     fun clearMessages() {
         feedbackMessage = null
         errorMessage = null
+    }
+
+    fun resetSessionState() {
+        listUiState = SessionListUiState.Loading
+        detailUiState = SessionDetailUiState.Loading
+        searchQuery = ""
+        availableBooks = emptyList()
+        isSubmitting = false
+        clearMessages()
+    }
+
+    private fun isValidCalendarDate(dateStr: String): Boolean {
+        return runCatching {
+            val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+                isLenient = false
+            }
+            val parsed = sdf.parse(dateStr) ?: return false
+            sdf.format(parsed) == dateStr
+        }.getOrDefault(false)
     }
 }
