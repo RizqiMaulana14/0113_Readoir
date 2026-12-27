@@ -21,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -116,8 +115,9 @@ fun ReadoirApp(
     val showMainChrome = currentRoute in mainTabRoutes
 
     fun navigateToTab(route: String) {
+        if (currentRoute == route) return
         navController.navigate(route) {
-            popUpTo(navController.graph.findStartDestination().id) {
+            popUpTo(DestinasiHome.route) {
                 saveState = true
             }
             launchSingleTop = true
@@ -131,6 +131,12 @@ fun ReadoirApp(
             currentRoute != DestinasiLogin.route &&
             currentRoute != DestinasiRegister.route
         ) {
+            libraryViewModel.resetSessionState()
+            categoryViewModel.resetSessionState()
+            trackerViewModel.resetSessionState()
+            reviewViewModel.resetSessionState()
+            journalViewModel.resetSessionState()
+            statisticsViewModel.resetSessionState()
             navController.navigate(DestinasiLogin.route) {
                 popUpTo(0) { inclusive = true }
             }
