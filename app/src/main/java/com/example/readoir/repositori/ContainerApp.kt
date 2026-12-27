@@ -2,6 +2,7 @@ package com.example.readoir.repositori
 
 import android.app.Application
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import com.example.readoir.apiservice.AuthInterceptor
 import com.example.readoir.apiservice.ServiceApiReadoir
 import com.example.readoir.apiservice.TokenAuthenticator
@@ -11,6 +12,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
+import java.util.concurrent.TimeUnit
 
 interface AppContainer {
     val tokenManager: TokenManager
@@ -29,9 +31,13 @@ class DefaultAppContainer(context: Context) : AppContainer {
     // Jika tes di HP fisik, ganti dengan IP lokal laptop atau URL HTTPS deployment.
     private val baseUrl = "http://RIZQI:3000/api/"
 
+    private val isDebugBuild: Boolean =
+        (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
     private val json: Json = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true
+        encodeDefaults = true
     }
 
     override val tokenManager: TokenManager by lazy {
@@ -39,11 +45,18 @@ class DefaultAppContainer(context: Context) : AppContainer {
     }
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+        level = if (isDebugBuild) {
+            HttpLoggingInterceptor.Level.BASIC
+        } else {
+            HttpLoggingInterceptor.Level.NONE
+        }
     }
 
     private val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .addInterceptor(AuthInterceptor(tokenManager))
             .authenticator(TokenAuthenticator(baseUrl, tokenManager, json))
             .addInterceptor(loggingInterceptor)
