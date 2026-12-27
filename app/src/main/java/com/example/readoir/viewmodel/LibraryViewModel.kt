@@ -12,6 +12,8 @@ import com.example.readoir.modeldata.GoogleBookItem
 import com.example.readoir.repositori.RepositoryBook
 import com.example.readoir.repositori.RepositoryCategory
 import kotlinx.coroutines.launch
+import java.net.URI
+import java.util.Calendar
 
 sealed interface BookListUiState {
     data object Loading : BookListUiState
@@ -178,21 +180,39 @@ class LibraryViewModel(
     ) {
         val trimmedJudul = judul.trim()
         val trimmedPenulis = penulis.trim()
+        val trimmedPenerbit = penerbit.trim()
+        val trimmedBahasa = bahasa.trim()
+        val trimmedCover = coverUrl.trim()
         val parsedPages = jumlahHalamanText.trim().toIntOrNull()
         val parsedYear = tahunTerbitText.trim().takeIf { it.isNotEmpty() }?.toIntOrNull()
         val parsedLastPage =
             if (halamanTerakhirText.trim().isEmpty()) 0 else halamanTerakhirText.trim().toIntOrNull()
+        val maxAllowedYear = Calendar.getInstance().get(Calendar.YEAR) + 1
 
         val validationError = when {
             trimmedJudul.isBlank() -> "Judul buku wajib diisi"
+            !trimmedJudul.any { it.isLetterOrDigit() } -> "Judul buku harus mengandung huruf atau angka"
+            trimmedJudul.length > 255 -> "Judul buku maksimal 255 karakter"
             trimmedPenulis.isBlank() -> "Nama penulis wajib diisi"
-            parsedPages == null || parsedPages <= 0 -> "Jumlah halaman wajib diisi dan harus lebih dari 0"
-            tahunTerbitText.trim().isNotEmpty() && (parsedYear == null || parsedYear !in 1000..9999) ->
-                "Tahun terbit harus berupa 4 digit angka yang valid"
+            trimmedPenulis.length < 2 || !trimmedPenulis.any { it.isLetter() } ->
+                "Nama penulis minimal 2 karakter dan harus mengandung huruf"
+            trimmedPenulis.length > 150 -> "Nama penulis maksimal 150 karakter"
+            trimmedPenerbit.isNotEmpty() && (trimmedPenerbit.length < 2 || !trimmedPenerbit.any { it.isLetter() }) ->
+                "Nama penerbit minimal 2 karakter dan harus mengandung huruf"
+            trimmedPenerbit.length > 100 -> "Nama penerbit maksimal 100 karakter"
+            trimmedBahasa.isNotEmpty() && (trimmedBahasa.length < 2 || !trimmedBahasa.any { it.isLetter() }) ->
+                "Bahasa minimal 2 karakter dan harus mengandung huruf"
+            trimmedBahasa.length > 50 -> "Bahasa maksimal 50 karakter"
+            parsedPages == null || parsedPages !in 1..50000 ->
+                "Jumlah halaman wajib diisi (1 hingga 50.000 halaman)"
+            tahunTerbitText.trim().isNotEmpty() && (parsedYear == null || parsedYear !in 1000..maxAllowedYear) ->
+                "Tahun terbit harus berada di antara 1000 hingga $maxAllowedYear"
             parsedLastPage == null || parsedLastPage < 0 ->
                 "Halaman terakhir harus berupa angka >= 0"
             parsedLastPage > parsedPages ->
                 "Halaman terakhir tidak boleh melebihi jumlah halaman ($parsedPages)"
+            trimmedCover.isNotEmpty() && !isValidHttpUrl(trimmedCover) ->
+                "URL sampul harus berupa tautan http:// atau https:// yang valid"
             else -> null
         }
 
@@ -201,16 +221,27 @@ class LibraryViewModel(
             return
         }
 
+        val finalLastPage = parsedLastPage ?: 0
+        val effectiveStatus = if (statusBaca != "DNF") {
+            when {
+                finalLastPage == parsedPages -> "Completed"
+                finalLastPage > 0 && statusBaca == "Want to Read" -> "Currently Reading"
+                else -> statusBaca
+            }
+        } else {
+            statusBaca
+        }
+
         val request = BookRequest(
             judul = trimmedJudul,
             penulis = trimmedPenulis,
-            penerbit = penerbit.trim().takeIf { it.isNotEmpty() },
+            penerbit = trimmedPenerbit.takeIf { it.isNotEmpty() },
             tahun_terbit = parsedYear,
             jumlah_halaman = parsedPages!!,
-            bahasa = bahasa.trim().takeIf { it.isNotEmpty() },
-            status_baca = statusBaca,
-            cover_url = coverUrl.trim().takeIf { it.isNotEmpty() },
-            halaman_terakhir = parsedLastPage ?: 0,
+            bahasa = trimmedBahasa.takeIf { it.isNotEmpty() },
+            status_baca = effectiveStatus,
+            cover_url = trimmedCover.takeIf { it.isNotEmpty() },
+            halaman_terakhir = finalLastPage,
             category_ids = selectedCategoryIds
         )
 
@@ -265,5 +296,24 @@ class LibraryViewModel(
     fun clearMessages() {
         feedbackMessage = null
         errorMessage = null
+    }
+
+    fun resetSessionState() {
+        listUiState = BookListUiState.Loading
+        detailUiState = BookDetailUiState.Loading
+        searchQuery = ""
+        selectedStatus = "Semua"
+        availableCategories = emptyList()
+        resetGoogleSearch()
+        isSubmitting = false
+        clearMessages()
+    }
+
+    private fun isValidHttpUrl(raw: String): Boolean {
+        return runCatching {
+            val uri = URI(raw)
+            val scheme = uri.scheme?.lowercase()
+            (scheme == "http" || scheme == "https") && !uri.host.isNullOrBlank()
+        }.getOrDefault(false)
     }
 }
