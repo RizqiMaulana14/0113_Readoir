@@ -80,4 +80,11 @@ class StatisticsViewModel(
                 }
         }
     }
+
+    fun resetSessionState() {
+        uiState = StatisticsUiState.Loading
+        selectedPeriod = "all"
+        homeSummary = null
+        currentlyReadingBooks = emptyList()
+    }
 }
