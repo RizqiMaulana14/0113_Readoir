@@ -32,7 +32,7 @@ class JaringanRepositoryReview(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memuat daftar buku yang belum diulas"))
         }
@@ -49,7 +49,7 @@ class JaringanRepositoryReview(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memuat rating dan ulasan"))
         }
@@ -65,7 +65,7 @@ class JaringanRepositoryReview(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memuat detail ulasan"))
         }
@@ -81,7 +81,7 @@ class JaringanRepositoryReview(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal menyimpan rating dan ulasan"))
         }
@@ -97,7 +97,7 @@ class JaringanRepositoryReview(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memperbarui ulasan"))
         }
@@ -113,7 +113,7 @@ class JaringanRepositoryReview(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal menghapus ulasan"))
         }
