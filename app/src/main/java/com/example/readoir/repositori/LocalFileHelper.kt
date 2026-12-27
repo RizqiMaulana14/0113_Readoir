@@ -19,12 +19,18 @@ data class LocalAttachmentInfo(
 object LocalFileHelper {
 
     private const val ATTACHMENTS_DIR = "journal_attachments"
+    private const val MAX_FILE_SIZE_BYTES = 10L * 1024L * 1024L
     private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif", "bmp")
     private val TEXT_EXTENSIONS = setOf("txt", "md", "csv", "log")
 
     fun copyUriToInternalStorage(context: Context, sourceUri: Uri): Result<String> {
         return try {
             val contentResolver = context.contentResolver
+            val reportedSize = queryFileSize(context, sourceUri)
+            if (reportedSize != null && reportedSize > MAX_FILE_SIZE_BYTES) {
+                return Result.failure(Exception("Ukuran file lampiran maksimal 10 MB"))
+            }
+
             val originalName = queryDisplayName(context, sourceUri)
             val mimeType = contentResolver.getType(sourceUri)
             val extFromMime = mimeType?.let {
@@ -50,9 +56,21 @@ object LocalFileHelper {
             val inputStream = contentResolver.openInputStream(sourceUri)
                 ?: return Result.failure(Exception("Gagal membaca file yang dipilih"))
 
+            var totalCopied = 0L
             inputStream.use { input ->
                 FileOutputStream(destFile).use { output ->
-                    input.copyTo(output)
+                    val buffer = ByteArray(8 * 1024)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read == -1) break
+                        totalCopied += read
+                        if (totalCopied > MAX_FILE_SIZE_BYTES) {
+                            output.close()
+                            destFile.delete()
+                            return Result.failure(Exception("Ukuran file lampiran maksimal 10 MB"))
+                        }
+                        output.write(buffer, 0, read)
+                    }
                 }
             }
 
@@ -104,6 +122,20 @@ object LocalFileHelper {
                     if (cursor.moveToFirst()) {
                         val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
                         if (idx >= 0) cursor.getString(idx) else null
+                    } else {
+                        null
+                    }
+                }
+        }.getOrNull()
+    }
+
+    private fun queryFileSize(context: Context, uri: Uri): Long? {
+        return runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val idx = cursor.getColumnIndex(OpenableColumns.SIZE)
+                        if (idx >= 0 && !cursor.isNull(idx)) cursor.getLong(idx) else null
                     } else {
                         null
                     }
