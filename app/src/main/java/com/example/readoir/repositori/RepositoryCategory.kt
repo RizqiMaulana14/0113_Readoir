@@ -31,7 +31,7 @@ class JaringanRepositoryCategory(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memuat kategori"))
         }
@@ -47,7 +47,7 @@ class JaringanRepositoryCategory(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memuat detail kategori"))
         }
@@ -65,7 +65,7 @@ class JaringanRepositoryCategory(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal menambah kategori"))
         }
@@ -84,7 +84,7 @@ class JaringanRepositoryCategory(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memperbarui kategori"))
         }
@@ -100,7 +100,7 @@ class JaringanRepositoryCategory(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal menghapus kategori"))
         }
