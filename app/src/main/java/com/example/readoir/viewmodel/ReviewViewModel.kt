@@ -119,6 +119,10 @@ class ReviewViewModel(
         }
 
         val cleanUlasan = ulasanText.trim().takeIf { it.isNotEmpty() }
+        if (cleanUlasan != null && cleanUlasan.length > 5000) {
+            errorMessage = "Teks ulasan maksimal 5.000 karakter"
+            return
+        }
 
         viewModelScope.launch {
             isSubmitting = true
@@ -183,5 +187,15 @@ class ReviewViewModel(
     fun clearMessages() {
         feedbackMessage = null
         errorMessage = null
+    }
+
+    fun resetSessionState() {
+        listUiState = ReviewListUiState.Loading
+        detailUiState = ReviewDetailUiState.Loading
+        searchQuery = ""
+        unreviewedBooks = emptyList()
+        isLoadingUnreviewed = false
+        isSubmitting = false
+        clearMessages()
     }
 }
