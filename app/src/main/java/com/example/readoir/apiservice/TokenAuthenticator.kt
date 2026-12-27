@@ -12,6 +12,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.Route
+import java.util.concurrent.TimeUnit
 
 class TokenAuthenticator(
     private val baseUrl: String,
@@ -19,7 +20,11 @@ class TokenAuthenticator(
     private val json: Json
 ) : Authenticator {
 
-    private val refreshClient = OkHttpClient()
+    private val refreshClient = OkHttpClient.Builder()
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .build()
 
     override fun authenticate(route: Route?, response: Response): Request? {
         val path = response.request.url.encodedPath
