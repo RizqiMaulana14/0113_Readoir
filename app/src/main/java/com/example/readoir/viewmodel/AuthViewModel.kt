@@ -93,9 +93,15 @@ class AuthViewModel(
 
         val validationError = when {
             trimmedNama.isBlank() -> "Nama wajib diisi"
+            trimmedNama.length < 2 || !trimmedNama.any { it.isLetter() } ->
+                "Nama lengkap minimal 2 karakter dan harus mengandung huruf"
+            trimmedNama.length > 100 -> "Nama maksimal 100 karakter"
             trimmedEmail.isBlank() -> "Email wajib diisi"
-            !Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches() -> "Format alamat email tidak valid"
+            trimmedEmail.length > 100 || !Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches() ->
+                "Format alamat email tidak valid atau melebihi 100 karakter"
+            password.isBlank() -> "Password wajib diisi dan tidak boleh hanya berisi spasi"
             password.length < 6 -> "Password minimal 6 karakter"
+            password.length > 72 -> "Password maksimal 72 karakter"
             else -> null
         }
 
