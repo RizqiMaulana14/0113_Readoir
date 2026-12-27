@@ -24,7 +24,7 @@ class JaringanRepositoryStatistics(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memuat data statistik"))
         }
