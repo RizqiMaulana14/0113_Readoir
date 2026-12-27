@@ -240,7 +240,7 @@ fun HalamanTambahEditJournal(
 
             OutlinedTextField(
                 value = halamanKutipan,
-                onValueChange = { halamanKutipan = it.filter(Char::isDigit) },
+                onValueChange = { halamanKutipan = it.filter(Char::isDigit).take(6) },
                 label = {
                     Text(
                         if (maxPages != null) {
