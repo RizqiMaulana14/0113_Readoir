@@ -76,6 +76,19 @@ fun HalamanTambahEditBuku(
 
     var showGoogleDialog by remember { mutableStateOf(false) }
 
+    fun syncStatusFromProgress(lastPageStr: String, totalPagesStr: String) {
+        if (statusBaca == "DNF") return
+        val total = totalPagesStr.toIntOrNull() ?: return
+        if (total <= 0) return
+        val last = lastPageStr.toIntOrNull() ?: 0
+        statusBaca = when {
+            last >= total -> "Completed"
+            last > 0 && (statusBaca == "Want to Read" || statusBaca == "Completed") -> "Currently Reading"
+            last == 0 && statusBaca == "Completed" -> "Want to Read"
+            else -> statusBaca
+        }
+    }
+
     LaunchedEffect(bookId) {
         libraryViewModel.loadCategoriesForForm()
         if (bookId != null) {
@@ -186,7 +199,11 @@ fun HalamanTambahEditBuku(
             ) {
                 OutlinedTextField(
                     value = jumlahHalaman,
-                    onValueChange = { jumlahHalaman = it.filter(Char::isDigit) },
+                    onValueChange = {
+                        val cleaned = it.filter(Char::isDigit).take(6)
+                        jumlahHalaman = cleaned
+                        syncStatusFromProgress(halamanTerakhir, cleaned)
+                    },
                     label = { Text("Jumlah Halaman *") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
@@ -224,7 +241,11 @@ fun HalamanTambahEditBuku(
 
             OutlinedTextField(
                 value = halamanTerakhir,
-                onValueChange = { halamanTerakhir = it.filter(Char::isDigit) },
+                onValueChange = {
+                    val cleaned = it.filter(Char::isDigit).take(6)
+                    halamanTerakhir = cleaned
+                    syncStatusFromProgress(cleaned, jumlahHalaman)
+                },
                 label = { Text("Halaman Terakhir Dibaca") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
@@ -251,7 +272,15 @@ fun HalamanTambahEditBuku(
                 LibraryViewModel.BOOK_STATUS_OPTIONS.forEach { option ->
                     FilterChip(
                         selected = statusBaca == option,
-                        onClick = { statusBaca = option },
+                        onClick = {
+                            statusBaca = option
+                            if (option == "Completed") {
+                                val total = jumlahHalaman.toIntOrNull()
+                                if (total != null && total > 0) {
+                                    halamanTerakhir = total.toString()
+                                }
+                            }
+                        },
                         label = { Text(option) }
                     )
                 }
