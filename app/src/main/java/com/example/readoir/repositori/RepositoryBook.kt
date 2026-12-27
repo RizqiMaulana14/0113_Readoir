@@ -34,7 +34,7 @@ class JaringanRepositoryBook(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memuat koleksi buku"))
         }
@@ -50,7 +50,7 @@ class JaringanRepositoryBook(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memuat detail buku"))
         }
@@ -66,7 +66,7 @@ class JaringanRepositoryBook(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal mencari di Google Books"))
         }
@@ -82,7 +82,7 @@ class JaringanRepositoryBook(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal menambahkan buku"))
         }
@@ -98,7 +98,7 @@ class JaringanRepositoryBook(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memperbarui buku"))
         }
@@ -121,7 +121,7 @@ class JaringanRepositoryBook(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal menghapus buku"))
         }
