@@ -1,6 +1,8 @@
 package com.example.readoir.view
 
 import android.app.DatePickerDialog
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -124,7 +126,7 @@ fun HalamanTambahEditTracker(
                 cal.set(y, m - 1, d)
             }
         }
-        DatePickerDialog(
+        val dialog = DatePickerDialog(
             context,
             { _, year, month, dayOfMonth ->
                 tanggalMembaca = String.format("%04d-%02d-%02d", year, month + 1, dayOfMonth)
@@ -132,7 +134,9 @@ fun HalamanTambahEditTracker(
             cal.get(Calendar.YEAR),
             cal.get(Calendar.MONTH),
             cal.get(Calendar.DAY_OF_MONTH)
-        ).show()
+        )
+        dialog.datePicker.maxDate = System.currentTimeMillis()
+        dialog.show()
     }
 
     Scaffold(
@@ -203,10 +207,21 @@ fun HalamanTambahEditTracker(
                 }
             }
 
+            val dateInteractionSource = remember { MutableInteractionSource() }
+            LaunchedEffect(dateInteractionSource) {
+                dateInteractionSource.interactions.collect { interaction ->
+                    if (interaction is PressInteraction.Release) {
+                        openDatePicker()
+                    }
+                }
+            }
+
             OutlinedTextField(
                 value = tanggalMembaca,
-                onValueChange = { tanggalMembaca = it },
-                label = { Text("Tanggal Membaca (YYYY-MM-DD) *") },
+                onValueChange = {},
+                readOnly = true,
+                interactionSource = dateInteractionSource,
+                label = { Text("Tanggal Membaca (Maks. Hari Ini) *") },
                 trailingIcon = {
                     IconButton(onClick = { openDatePicker() }) {
                         Icon(
@@ -225,7 +240,7 @@ fun HalamanTambahEditTracker(
             ) {
                 OutlinedTextField(
                     value = halamanAwal,
-                    onValueChange = { halamanAwal = it.filter(Char::isDigit) },
+                    onValueChange = { halamanAwal = it.filter(Char::isDigit).take(6) },
                     label = { Text("Halaman Awal *") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
@@ -233,7 +248,7 @@ fun HalamanTambahEditTracker(
                 )
                 OutlinedTextField(
                     value = halamanAkhir,
-                    onValueChange = { halamanAkhir = it.filter(Char::isDigit) },
+                    onValueChange = { halamanAkhir = it.filter(Char::isDigit).take(6) },
                     label = {
                         Text(
                             if (maxPages != null) "Halaman Akhir (≤ $maxPages) *" else "Halaman Akhir *"
@@ -265,8 +280,8 @@ fun HalamanTambahEditTracker(
 
             OutlinedTextField(
                 value = durasiMenit,
-                onValueChange = { durasiMenit = it.filter(Char::isDigit) },
-                label = { Text("Durasi Membaca dalam Menit (Opsional)") },
+                onValueChange = { durasiMenit = it.filter(Char::isDigit).take(4) },
+                label = { Text("Durasi Membaca dalam Menit (Opsional, 1–1440)") },
                 placeholder = { Text("Contoh: 30") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
