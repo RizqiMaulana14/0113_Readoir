@@ -81,8 +81,15 @@ class CategoryViewModel(
 
     fun createCategory(namaKategori: String, onDone: () -> Unit = {}) {
         val trimmed = namaKategori.trim()
-        if (trimmed.isBlank()) {
-            errorMessage = "Nama kategori wajib diisi"
+        val validationError = when {
+            trimmed.isBlank() -> "Nama kategori wajib diisi"
+            trimmed.length < 2 || !trimmed.any { it.isLetter() } ->
+                "Nama kategori minimal 2 karakter dan harus mengandung huruf"
+            trimmed.length > 100 -> "Nama kategori maksimal 100 karakter"
+            else -> null
+        }
+        if (validationError != null) {
+            errorMessage = validationError
             return
         }
 
@@ -105,8 +112,15 @@ class CategoryViewModel(
 
     fun updateCategory(idCategory: Int, namaKategori: String, onDone: () -> Unit = {}) {
         val trimmed = namaKategori.trim()
-        if (trimmed.isBlank()) {
-            errorMessage = "Nama kategori wajib diisi"
+        val validationError = when {
+            trimmed.isBlank() -> "Nama kategori wajib diisi"
+            trimmed.length < 2 || !trimmed.any { it.isLetter() } ->
+                "Nama kategori minimal 2 karakter dan harus mengandung huruf"
+            trimmed.length > 100 -> "Nama kategori maksimal 100 karakter"
+            else -> null
+        }
+        if (validationError != null) {
+            errorMessage = validationError
             return
         }
 
@@ -147,5 +161,13 @@ class CategoryViewModel(
     fun clearMessages() {
         feedbackMessage = null
         errorMessage = null
+    }
+
+    fun resetSessionState() {
+        listUiState = CategoryListUiState.Loading
+        detailUiState = CategoryDetailUiState.Loading
+        searchQuery = ""
+        isSubmitting = false
+        clearMessages()
     }
 }
