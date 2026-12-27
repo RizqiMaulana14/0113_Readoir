@@ -124,8 +124,14 @@ class JournalViewModel(
         val validationError = when {
             selectedBookId == null || selectedBookId <= 0 -> "Buku terkait wajib dipilih"
             trimmedTitle.isBlank() -> "Judul jurnal wajib diisi"
+            trimmedTitle.length < 2 || !trimmedTitle.any { it.isLetterOrDigit() } ->
+                "Judul jurnal minimal 2 karakter dan mengandung huruf atau angka"
             trimmedTitle.length > 200 -> "Judul jurnal maksimal 200 karakter"
             trimmedNotes.isBlank() -> "Isi catatan jurnal wajib diisi"
+            trimmedNotes.length < 2 -> "Isi catatan jurnal minimal 2 karakter"
+            trimmedNotes.length > 10000 -> "Isi catatan jurnal maksimal 10.000 karakter"
+            halamanKutipanText.trim().isNotEmpty() && trimmedQuote == null ->
+                "Isi teks kutipan terlebih dahulu jika ingin menyertakan nomor halaman kutipan"
             halamanKutipanText.trim().isNotEmpty() && (quotePage == null || quotePage <= 0) ->
                 "Nomor halaman kutipan harus berupa angka positif (> 0)"
             quotePage != null && totalBookPages != null && totalBookPages > 0 && quotePage > totalBookPages ->
@@ -221,5 +227,14 @@ class JournalViewModel(
     fun clearMessages() {
         feedbackMessage = null
         errorMessage = null
+    }
+
+    fun resetSessionState() {
+        listUiState = JournalListUiState.Loading
+        detailUiState = JournalDetailUiState.Loading
+        searchQuery = ""
+        availableBooks = emptyList()
+        isSubmitting = false
+        clearMessages()
     }
 }
