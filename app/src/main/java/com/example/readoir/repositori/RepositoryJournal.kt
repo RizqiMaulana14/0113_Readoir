@@ -30,7 +30,7 @@ class JaringanRepositoryJournal(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memuat daftar jurnal"))
         }
@@ -46,7 +46,7 @@ class JaringanRepositoryJournal(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memuat detail jurnal"))
         }
@@ -62,7 +62,7 @@ class JaringanRepositoryJournal(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal menyimpan jurnal"))
         }
@@ -81,7 +81,7 @@ class JaringanRepositoryJournal(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal memperbarui jurnal"))
         }
@@ -98,7 +98,7 @@ class JaringanRepositoryJournal(
                 Result.failure(Exception(parseApiError(response, json)))
             }
         } catch (_: IOException) {
-            Result.failure(Exception("Tidak dapat terhubung ke server."))
+            Result.failure(Exception("Koneksi internet terputus atau server tidak dapat dijangkau."))
         } catch (e: Exception) {
             Result.failure(Exception(e.message ?: "Gagal menghapus jurnal"))
         }
