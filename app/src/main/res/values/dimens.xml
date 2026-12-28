@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Padding & Spacing -->
+    <dimen name="padding_tiny">2dp</dimen>
+    <dimen name="padding_extra_small">4dp</dimen>
+    <dimen name="spacing_chip">6dp</dimen>
+    <dimen name="padding_small">8dp</dimen>
+    <dimen name="padding_small_medium">10dp</dimen>
+    <dimen name="padding_medium">12dp</dimen>
+    <dimen name="padding_medium_large">14dp</dimen>
+    <dimen name="padding_large">16dp</dimen>
+    <dimen name="padding_extra_large">20dp</dimen>
+    <dimen name="padding_huge">24dp</dimen>
+    <dimen name="padding_section">28dp</dimen>
+    <dimen name="padding_fab_bottom">88dp</dimen>
+
+    <!-- Garis (Divider), Progress & Stroke -->
+    <dimen name="divider_thickness">1dp</dimen>
+    <dimen name="progress_bar_height_small">6dp</dimen>
+    <dimen name="progress_bar_height_medium">7dp</dimen>
+    <dimen name="progress_bar_height_large">8dp</dimen>
+    <dimen name="progress_indicator_stroke_small">2dp</dimen>
+    <dimen name="progress_indicator_stroke_medium">3dp</dimen>
+
+    <!-- Corner Radius -->
+    <dimen name="corner_extra_small">4dp</dimen>
+    <dimen name="corner_small">6dp</dimen>
+    <dimen name="corner_medium_small">8dp</dimen>
+    <dimen name="corner_medium">10dp</dimen>
+    <dimen name="corner_large">12dp</dimen>
+    <dimen name="corner_card">14dp</dimen>
+    <dimen name="corner_extra_large">16dp</dimen>
+
+    <!-- Elevation -->
+    <dimen name="elevation_small">1dp</dimen>
+    <dimen name="elevation_medium">2dp</dimen>
+
+    <!-- Button & Icon Sizes -->
+    <dimen name="button_height_medium">48dp</dimen>
+    <dimen name="button_height_large">50dp</dimen>
+    <dimen name="icon_extra_small">14dp</dimen>
+    <dimen name="icon_small">16dp</dimen>
+    <dimen name="icon_medium_small">18dp</dimen>
+    <dimen name="icon_medium">20dp</dimen>
+    <dimen name="icon_medium_large">22dp</dimen>
+    <dimen name="icon_large">28dp</dimen>
+    <dimen name="icon_extra_large">32dp</dimen>
+    <dimen name="icon_state_error">48dp</dimen>
+    <dimen name="icon_state_empty">56dp</dimen>
+    <dimen name="icon_profile_avatar">60dp</dimen>
+    <dimen name="icon_auth_logo">64dp</dimen>
+    <dimen name="icon_splash_logo">72dp</dimen>
+
+    <!-- Book Cover & Preview Dimensions -->
+    <dimen name="cover_mini_width">42dp</dimen>
+    <dimen name="cover_mini_height">60dp</dimen>
+    <dimen name="cover_home_width">48dp</dimen>
+    <dimen name="cover_home_height">68dp</dimen>
+    <dimen name="cover_small_width">52dp</dimen>
+    <dimen name="cover_small_height">76dp</dimen>
+    <dimen name="cover_cat_width">54dp</dimen>
+    <dimen name="cover_cat_height">78dp</dimen>
+    <dimen name="cover_review_width">56dp</dimen>
+    <dimen name="cover_review_height">82dp</dimen>
+    <dimen name="cover_medium_width">64dp</dimen>
+    <dimen name="cover_medium_height">92dp</dimen>
+    <dimen name="cover_library_height">94dp</dimen>
+    <dimen name="cover_large_width">96dp</dimen>
+    <dimen name="cover_large_height">140dp</dimen>
+
+    <!-- Attachment, Chart & Dialog Dimensions -->
+    <dimen name="attachment_preview_max_height">220dp</dimen>
+    <dimen name="attachment_detail_max_height">320dp</dimen>
+    <dimen name="chart_column_width">56dp</dimen>
+    <dimen name="chart_bar_width">28dp</dimen>
+    <dimen name="chart_bar_height">110dp</dimen>
+    <dimen name="dialog_list_min_height">200dp</dimen>
+    <dimen name="dialog_list_max_height">420dp</dimen>
+</resources>
