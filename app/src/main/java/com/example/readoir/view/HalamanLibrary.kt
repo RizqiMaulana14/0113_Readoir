@@ -40,9 +40,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.modeldata.BookItem
 import com.example.readoir.viewmodel.BookListUiState
 import com.example.readoir.viewmodel.LibraryViewModel
@@ -82,7 +84,7 @@ fun HalamanLibrary(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Tambah Buku")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_tambah_buku))
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -93,43 +95,46 @@ fun HalamanLibrary(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = dimensionResource(R.dimen.padding_large))
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
                 AppSearchBar(
                     query = libraryViewModel.searchQuery,
                     onQueryChange = { libraryViewModel.onSearchQueryChange(it) },
-                    placeholder = "Cari judul atau penulis...",
+                    placeholder = stringResource(R.string.search_buku_placeholder),
                     modifier = Modifier.weight(1f)
                 )
                 OutlinedButton(
                     onClick = onOpenCategories,
-                    shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp)
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
+                    contentPadding = PaddingValues(
+                        horizontal = dimensionResource(R.dimen.padding_medium),
+                        vertical = dimensionResource(R.dimen.padding_medium_large)
+                    )
                 ) {
                     Icon(
                         imageVector = Icons.Default.Category,
-                        contentDescription = "Kategori",
-                        modifier = Modifier.size(18.dp)
+                        contentDescription = stringResource(R.string.btn_kategori),
+                        modifier = Modifier.size(dimensionResource(R.dimen.icon_medium_small))
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Kategori")
+                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_chip)))
+                    Text(stringResource(R.string.btn_kategori))
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small_medium)))
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
                 LibraryViewModel.BOOK_STATUS_FILTERS.forEach { status ->
                     FilterChip(
@@ -140,7 +145,7 @@ fun HalamanLibrary(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small_medium)))
 
             when (val state = libraryViewModel.listUiState) {
                 is BookListUiState.Loading -> LoadingIndicator()
@@ -150,16 +155,15 @@ fun HalamanLibrary(
                 )
                 is BookListUiState.Success -> {
                     if (state.books.isEmpty()) {
-                        val emptyMsg = if (libraryViewModel.searchQuery.isNotBlank()) {
-                            "Buku tidak ditemukan"
-                        } else {
-                            "Belum ada koleksi buku"
-                        }
+                        val emptyMsg = stringResource(
+                            if (libraryViewModel.searchQuery.isNotBlank()) R.string.empty_buku_search
+                            else R.string.empty_buku_list
+                        )
                         EmptyStateView(message = emptyMsg)
                     } else {
                         LazyColumn(
-                            contentPadding = PaddingValues(bottom = 88.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            contentPadding = PaddingValues(bottom = dimensionResource(R.dimen.padding_fab_bottom)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
                         ) {
                             items(state.books, key = { it.id_book }) { book ->
                                 BookItemCard(
@@ -189,24 +193,27 @@ private fun BookItemCard(
 
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_small)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(dimensionResource(R.dimen.padding_medium_large)),
             verticalAlignment = Alignment.Top
         ) {
             BookCoverImage(
                 coverUrl = book.cover_url,
                 contentDescription = book.judul,
-                modifier = Modifier.size(width = 64.dp, height = 94.dp)
+                modifier = Modifier.size(
+                    width = dimensionResource(R.dimen.cover_medium_width),
+                    height = dimensionResource(R.dimen.cover_library_height)
+                )
             )
 
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_medium_large)))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -216,7 +223,7 @@ private fun BookItemCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_tiny)))
                 Text(
                     text = book.penulis,
                     style = MaterialTheme.typography.bodySmall,
@@ -225,46 +232,53 @@ private fun BookItemCard(
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
                 ) {
                     StatusBadge(status = book.status_baca)
                     Text(
-                        text = "${book.halaman_terakhir} / ${book.jumlah_halaman} hlm",
+                        text = stringResource(
+                            R.string.format_pages_short,
+                            book.halaman_terakhir,
+                            book.jumlah_halaman
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_chip)))
 
                 LinearProgressIndicator(
                     progress = { progressFraction },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .height(dimensionResource(R.dimen.progress_bar_height_small))
+                        .clip(RoundedCornerShape(dimensionResource(R.dimen.corner_extra_small)))
                 )
 
                 if (book.categories.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_chip)),
+                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
                     ) {
                         book.categories.forEach { cat ->
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceVariant,
-                                shape = RoundedCornerShape(6.dp)
+                                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_small))
                             ) {
                                 Text(
                                     text = cat.nama_kategori,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                                    modifier = Modifier.padding(
+                                        horizontal = dimensionResource(R.dimen.padding_small),
+                                        vertical = dimensionResource(R.dimen.padding_extra_small)
+                                    )
                                 )
                             }
                         }

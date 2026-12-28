@@ -23,9 +23,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.viewmodel.CategoryDetailUiState
 import com.example.readoir.viewmodel.CategoryViewModel
 
@@ -42,7 +44,7 @@ fun HalamanDetailKategori(
 
     val title = when (val state = categoryViewModel.detailUiState) {
         is CategoryDetailUiState.Success -> state.detail.nama_kategori
-        else -> "Detail Kategori"
+        else -> stringResource(R.string.title_detail_kategori)
     }
 
     Scaffold(
@@ -59,7 +61,7 @@ fun HalamanDetailKategori(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = dimensionResource(R.dimen.padding_large))
         ) {
             when (val state = categoryViewModel.detailUiState) {
                 is CategoryDetailUiState.Loading -> LoadingIndicator()
@@ -69,39 +71,42 @@ fun HalamanDetailKategori(
                 )
                 is CategoryDetailUiState.Success -> {
                     val books = state.detail.books
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
                     Text(
-                        text = "Daftar Buku (${books.size})",
+                        text = stringResource(R.string.category_daftar_buku, books.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small_medium)))
 
                     if (books.isEmpty()) {
-                        EmptyStateView(message = "Belum ada buku di kategori ini")
+                        EmptyStateView(message = stringResource(R.string.empty_kategori_books))
                     } else {
                         LazyColumn(
-                            contentPadding = PaddingValues(bottom = 24.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            contentPadding = PaddingValues(bottom = dimensionResource(R.dimen.padding_huge)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                         ) {
                             items(books, key = { it.id_book }) { book ->
                                 Card(
                                     onClick = { onBookClick(book.id_book) },
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
                                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_small)),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(14.dp),
+                                        modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium_large)),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         BookCoverImage(
                                             coverUrl = book.cover_url,
                                             contentDescription = book.judul,
-                                            modifier = Modifier.size(width = 54.dp, height = 78.dp)
+                                            modifier = Modifier.size(
+                                                width = dimensionResource(R.dimen.cover_cat_width),
+                                                height = dimensionResource(R.dimen.cover_cat_height)
+                                            )
                                         )
-                                        Spacer(modifier = Modifier.width(14.dp))
+                                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_medium_large)))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = book.judul,
@@ -117,14 +122,18 @@ fun HalamanDetailKategori(
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
-                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_chip)))
                                             Row(
                                                 verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
                                             ) {
                                                 StatusBadge(status = book.status_baca)
                                                 Text(
-                                                    text = "${book.halaman_terakhir}/${book.jumlah_halaman} hlm",
+                                                    text = stringResource(
+                                                        R.string.format_pages_compact,
+                                                        book.halaman_terakhir,
+                                                        book.jumlah_halaman
+                                                    ),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )

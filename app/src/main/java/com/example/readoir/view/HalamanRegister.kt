@@ -40,11 +40,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.viewmodel.AuthViewModel
 
 @Composable
@@ -55,6 +57,7 @@ fun HalamanRegister(
 ) {
     val uiState = authViewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
+    val defaultRegisterMsg = stringResource(R.string.msg_registrasi_berhasil)
 
     var nama by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -63,7 +66,7 @@ fun HalamanRegister(
 
     LaunchedEffect(uiState.isRegisterSuccess) {
         if (uiState.isRegisterSuccess) {
-            snackbarHostState.showSnackbar(uiState.successMessage ?: "Registrasi berhasil")
+            snackbarHostState.showSnackbar(uiState.successMessage ?: defaultRegisterMsg)
             authViewModel.resetState()
             onRegisterSuccess()
         }
@@ -79,7 +82,7 @@ fun HalamanRegister(
     Scaffold(
         topBar = {
             ReadoirTopAppBar(
-                title = "Registrasi Akun",
+                title = stringResource(R.string.title_register),
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack
             )
@@ -91,67 +94,70 @@ fun HalamanRegister(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = dimensionResource(R.dimen.padding_huge))
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Buat Akun Readoir",
+                text = stringResource(R.string.register_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
             Text(
-                text = "Mulai dokumentasikan koleksi dan jurnal membacamu",
+                text = stringResource(R.string.register_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_huge)))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_medium))
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
+                Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_extra_large))) {
                     OutlinedTextField(
                         value = nama,
                         onValueChange = { nama = it },
-                        label = { Text("Nama Lengkap") },
+                        label = { Text(stringResource(R.string.label_nama_lengkap)) },
                         leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium_large)))
 
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
-                        label = { Text("Email") },
-                        placeholder = { Text("nama@email.com") },
+                        label = { Text(stringResource(R.string.label_email)) },
+                        placeholder = { Text(stringResource(R.string.placeholder_email)) },
                         leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium_large)))
 
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password") },
-                        placeholder = { Text("Minimal 6 karakter") },
+                        label = { Text(stringResource(R.string.label_password)) },
+                        placeholder = { Text(stringResource(R.string.placeholder_password_min)) },
                         leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
                                 Icon(
                                     imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                    contentDescription = if (passwordVisible) "Sembunyikan password" else "Tampilkan password"
+                                    contentDescription = stringResource(
+                                        if (passwordVisible) R.string.cd_sembunyikan_password
+                                        else R.string.cd_tampilkan_password
+                                    )
                                 )
                             }
                         },
@@ -161,42 +167,42 @@ fun HalamanRegister(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_large)))
 
                     Button(
                         onClick = { authViewModel.register(nama, email, password) },
                         enabled = !uiState.isLoading,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp)
+                            .height(dimensionResource(R.dimen.button_height_medium))
                     ) {
                         if (uiState.isLoading) {
                             CircularProgressIndicator(
                                 color = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(22.dp),
-                                strokeWidth = 2.dp
+                                modifier = Modifier.size(dimensionResource(R.dimen.icon_medium_large)),
+                                strokeWidth = dimensionResource(R.dimen.progress_indicator_stroke_small)
                             )
                         } else {
-                            Text("Buat Akun", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.btn_buat_akun), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_large)))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "Sudah punya akun?",
+                    text = stringResource(R.string.prompt_sudah_punya_akun),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 TextButton(onClick = onNavigateBack) {
-                    Text("Masuk", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.btn_masuk), fontWeight = FontWeight.SemiBold)
                 }
             }
         }

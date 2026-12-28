@@ -35,9 +35,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.viewmodel.AuthViewModel
 import com.example.readoir.viewmodel.StatisticsViewModel
 
@@ -66,38 +68,41 @@ fun HalamanHome(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(dimensionResource(R.dimen.padding_large)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Column(modifier = Modifier.padding(20.dp)) {
+            Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_extra_large))) {
                 Text(
-                    text = "Halo, ${nama.ifBlank { "Pembaca" }}!",
+                    text = stringResource(
+                        R.string.home_greeting,
+                        nama.ifBlank { stringResource(R.string.home_default_reader) }
+                    ),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimary
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_chip)))
                 Text(
-                    text = "Pantau koleksi buku, catat sesi baca, dan simpan kutipan favoritmu di Readoir.",
+                    text = stringResource(R.string.home_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
                 )
 
                 if (summary != null) {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_large)))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        HomeStatPill("Koleksi", "${summary.total_books}")
-                        HomeStatPill("Sedang Baca", "${summary.currently_reading_books}")
-                        HomeStatPill("Selesai", "${summary.completed_books}")
-                        HomeStatPill("Halaman", "${summary.total_pages_read}")
+                        HomeStatPill(stringResource(R.string.home_stat_koleksi), "${summary.total_books}")
+                        HomeStatPill(stringResource(R.string.home_stat_sedang_baca), "${summary.currently_reading_books}")
+                        HomeStatPill(stringResource(R.string.home_stat_selesai), "${summary.completed_books}")
+                        HomeStatPill(stringResource(R.string.home_stat_halaman), "${summary.total_pages_read}")
                     }
                 }
             }
@@ -105,7 +110,7 @@ fun HalamanHome(
 
         if (readingBooks.isNotEmpty()) {
             Text(
-                text = "Sedang Dibaca",
+                text = stringResource(R.string.home_section_sedang_dibaca),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -118,21 +123,24 @@ fun HalamanHome(
                 }
                 Card(
                     onClick = { onOpenBookDetail(book.id_book) },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_small)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         BookCoverImage(
                             coverUrl = book.cover_url,
                             contentDescription = book.judul,
-                            modifier = Modifier.size(width = 48.dp, height = 68.dp)
+                            modifier = Modifier.size(
+                                width = dimensionResource(R.dimen.cover_home_width),
+                                height = dimensionResource(R.dimen.cover_home_height)
+                            )
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_medium)))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = book.judul,
@@ -142,17 +150,22 @@ fun HalamanHome(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "${book.halaman_terakhir} / ${book.jumlah_halaman} halaman (${book.persentase_progres}%)",
+                                text = stringResource(
+                                    R.string.home_book_progress,
+                                    book.halaman_terakhir,
+                                    book.jumlah_halaman,
+                                    book.persentase_progres
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_chip)))
                             LinearProgressIndicator(
                                 progress = { progress },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(4.dp))
+                                    .height(dimensionResource(R.dimen.progress_bar_height_small))
+                                    .clip(RoundedCornerShape(dimensionResource(R.dimen.corner_extra_small)))
                             )
                         }
                     }
@@ -161,25 +174,25 @@ fun HalamanHome(
         }
 
         Text(
-            text = "Akses Cepat Modul",
+            text = stringResource(R.string.home_section_akses_cepat),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
             QuickMenuCard(
-                title = "Perpustakaan",
-                subtitle = "Koleksi & Google Books",
+                title = stringResource(R.string.home_menu_perpustakaan_title),
+                subtitle = stringResource(R.string.home_menu_perpustakaan_subtitle),
                 icon = Icons.AutoMirrored.Filled.LibraryBooks,
                 onClick = onOpenLibrary,
                 modifier = Modifier.weight(1f)
             )
             QuickMenuCard(
-                title = "Kategori",
-                subtitle = "Genre & klasifikasi",
+                title = stringResource(R.string.home_menu_kategori_title),
+                subtitle = stringResource(R.string.home_menu_kategori_subtitle),
                 icon = Icons.Default.Category,
                 onClick = onOpenCategories,
                 modifier = Modifier.weight(1f)
@@ -188,18 +201,18 @@ fun HalamanHome(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
             QuickMenuCard(
-                title = "Catat Bacaan",
-                subtitle = "Riwayat sesi baca",
+                title = stringResource(R.string.home_menu_tracker_title),
+                subtitle = stringResource(R.string.home_menu_tracker_subtitle),
                 icon = Icons.Default.Timer,
                 onClick = onOpenTracker,
                 modifier = Modifier.weight(1f)
             )
             QuickMenuCard(
-                title = "Jurnal",
-                subtitle = "Kutipan & file lokal",
+                title = stringResource(R.string.home_menu_jurnal_title),
+                subtitle = stringResource(R.string.home_menu_jurnal_subtitle),
                 icon = Icons.Default.Book,
                 onClick = onOpenJournal,
                 modifier = Modifier.weight(1f)
@@ -208,18 +221,18 @@ fun HalamanHome(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
             QuickMenuCard(
-                title = "Rating & Ulasan",
-                subtitle = "Skor 1–10 & evaluasi",
+                title = stringResource(R.string.home_menu_review_title),
+                subtitle = stringResource(R.string.home_menu_review_subtitle),
                 icon = Icons.Default.Star,
                 onClick = onOpenReviews,
                 modifier = Modifier.weight(1f)
             )
             QuickMenuCard(
-                title = "Statistik",
-                subtitle = "Tren & peringkat buku",
+                title = stringResource(R.string.home_menu_statistik_title),
+                subtitle = stringResource(R.string.home_menu_statistik_subtitle),
                 icon = Icons.Default.BarChart,
                 onClick = onOpenStatistics,
                 modifier = Modifier.weight(1f)
@@ -255,22 +268,22 @@ private fun QuickMenuCard(
 ) {
     OutlinedCard(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small_medium)))
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_tiny)))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,

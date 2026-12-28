@@ -34,8 +34,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.ui.theme.ErrorRed
 import com.example.readoir.viewmodel.AuthViewModel
 
@@ -57,9 +59,9 @@ fun HalamanProfile(
 
     if (showLogoutDialog) {
         ConfirmActionDialog(
-            title = "Konfirmasi Keluar",
-            message = "Apakah Anda yakin ingin keluar?",
-            confirmText = "Ya, Keluar",
+            title = stringResource(R.string.dialog_logout_title),
+            message = stringResource(R.string.dialog_logout_message),
+            confirmText = stringResource(R.string.btn_ya_keluar),
             confirmColor = ErrorRed,
             onConfirm = {
                 showLogoutDialog = false
@@ -72,35 +74,35 @@ fun HalamanProfile(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(dimensionResource(R.dimen.padding_large)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_medium))
         ) {
             Row(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.padding(dimensionResource(R.dimen.padding_extra_large)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = Icons.Default.AccountCircle,
-                    contentDescription = "Foto Profil",
+                    contentDescription = stringResource(R.string.cd_foto_profil),
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(60.dp)
+                    modifier = Modifier.size(dimensionResource(R.dimen.icon_profile_avatar))
                 )
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_large)))
                 Column {
                     Text(
-                        text = nama.ifBlank { "Pengguna Readoir" },
+                        text = nama.ifBlank { stringResource(R.string.profile_default_name) },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_tiny)))
                     Text(
-                        text = email.ifBlank { "-" },
+                        text = email.ifBlank { stringResource(R.string.strip_placeholder) },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -109,7 +111,7 @@ fun HalamanProfile(
         }
 
         Text(
-            text = "Menu Lainnya",
+            text = stringResource(R.string.profile_menu_lainnya),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -117,22 +119,22 @@ fun HalamanProfile(
 
         ProfileMenuItem(
             icon = { Icon(Icons.Default.Category, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-            title = "Manajemen Kategori",
-            subtitle = "Kelola genre & klasifikasi koleksi buku",
+            title = stringResource(R.string.title_kategori),
+            subtitle = stringResource(R.string.profile_menu_kategori_subtitle),
             onClick = onOpenCategories
         )
 
         ProfileMenuItem(
             icon = { Icon(Icons.Default.Star, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary) },
-            title = "Rating & Ulasan",
-            subtitle = "Lihat dan kelola penilaian buku",
+            title = stringResource(R.string.title_review),
+            subtitle = stringResource(R.string.profile_menu_review_subtitle),
             onClick = onOpenReviews
         )
 
         ProfileMenuItem(
             icon = { Icon(Icons.Default.BarChart, contentDescription = null, tint = MaterialTheme.colorScheme.secondary) },
-            title = "Statistik Membaca",
-            subtitle = "Ringkasan metrik dan tren membaca",
+            title = stringResource(R.string.title_statistik),
+            subtitle = stringResource(R.string.profile_menu_statistik_subtitle),
             onClick = onOpenStatistics
         )
 
@@ -141,18 +143,18 @@ fun HalamanProfile(
         Button(
             onClick = { showLogoutDialog = true },
             colors = ButtonDefaults.buttonColors(containerColor = ErrorRed),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(dimensionResource(R.dimen.button_height_medium))
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Logout,
                 contentDescription = null,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(dimensionResource(R.dimen.icon_medium))
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Logout", fontWeight = FontWeight.SemiBold)
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
+            Text(stringResource(R.string.btn_logout), fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -166,15 +168,15 @@ private fun ProfileMenuItem(
 ) {
     OutlinedCard(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
             verticalAlignment = Alignment.CenterVertically
         ) {
             icon()
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_medium_large)))
             Column {
                 Text(
                     text = title,

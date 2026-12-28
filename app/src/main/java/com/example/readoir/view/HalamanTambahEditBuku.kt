@@ -44,10 +44,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.modeldata.GoogleBookItem
 import com.example.readoir.viewmodel.BookDetailUiState
 import com.example.readoir.viewmodel.LibraryViewModel
@@ -149,7 +151,7 @@ fun HalamanTambahEditBuku(
     Scaffold(
         topBar = {
             ReadoirTopAppBar(
-                title = if (isEditMode) "Edit Buku" else "Tambah Buku",
+                title = stringResource(if (isEditMode) R.string.title_edit_buku else R.string.title_tambah_buku),
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack
             )
@@ -162,25 +164,25 @@ fun HalamanTambahEditBuku(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(dimensionResource(R.dimen.padding_large)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
             if (!isEditMode) {
                 OutlinedButton(
                     onClick = { showGoogleDialog = true },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.Search, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Cari Otomatis via Google Books API")
+                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
+                    Text(stringResource(R.string.btn_cari_google_books))
                 }
             }
 
             OutlinedTextField(
                 value = judul,
                 onValueChange = { judul = it },
-                label = { Text("Judul Buku *") },
+                label = { Text(stringResource(R.string.label_judul_buku_req)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -188,14 +190,14 @@ fun HalamanTambahEditBuku(
             OutlinedTextField(
                 value = penulis,
                 onValueChange = { penulis = it },
-                label = { Text("Penulis *") },
+                label = { Text(stringResource(R.string.label_penulis_req)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
             ) {
                 OutlinedTextField(
                     value = jumlahHalaman,
@@ -204,7 +206,7 @@ fun HalamanTambahEditBuku(
                         jumlahHalaman = cleaned
                         syncStatusFromProgress(halamanTerakhir, cleaned)
                     },
-                    label = { Text("Jumlah Halaman *") },
+                    label = { Text(stringResource(R.string.label_jumlah_halaman_req)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.weight(1f)
@@ -212,7 +214,7 @@ fun HalamanTambahEditBuku(
                 OutlinedTextField(
                     value = tahunTerbit,
                     onValueChange = { tahunTerbit = it.filter(Char::isDigit).take(4) },
-                    label = { Text("Tahun Terbit") },
+                    label = { Text(stringResource(R.string.label_tahun_terbit)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.weight(1f)
@@ -221,19 +223,19 @@ fun HalamanTambahEditBuku(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
             ) {
                 OutlinedTextField(
                     value = penerbit,
                     onValueChange = { penerbit = it },
-                    label = { Text("Penerbit") },
+                    label = { Text(stringResource(R.string.label_penerbit)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
                 OutlinedTextField(
                     value = bahasa,
                     onValueChange = { bahasa = it },
-                    label = { Text("Bahasa") },
+                    label = { Text(stringResource(R.string.label_bahasa)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
@@ -246,7 +248,7 @@ fun HalamanTambahEditBuku(
                     halamanTerakhir = cleaned
                     syncStatusFromProgress(cleaned, jumlahHalaman)
                 },
-                label = { Text("Halaman Terakhir Dibaca") },
+                label = { Text(stringResource(R.string.label_halaman_terakhir)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -255,19 +257,19 @@ fun HalamanTambahEditBuku(
             OutlinedTextField(
                 value = coverUrl,
                 onValueChange = { coverUrl = it },
-                label = { Text("URL Sampul (Cover)") },
+                label = { Text(stringResource(R.string.label_cover_url)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
 
             Text(
-                text = "Status Membaca",
+                text = stringResource(R.string.section_status_membaca),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_chip))
             ) {
                 LibraryViewModel.BOOK_STATUS_OPTIONS.forEach { option ->
                     FilterChip(
@@ -287,20 +289,20 @@ fun HalamanTambahEditBuku(
             }
 
             Text(
-                text = "Kategori Buku",
+                text = stringResource(R.string.section_kategori_buku),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
             if (libraryViewModel.availableCategories.isEmpty()) {
                 Text(
-                    text = "Belum ada kategori. Anda bisa menambahkannya di menu Kategori.",
+                    text = stringResource(R.string.empty_kategori_form),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_chip))
                 ) {
                     libraryViewModel.availableCategories.forEach { cat ->
                         val isSelected = cat.id_category in selectedCategoryIds
@@ -319,7 +321,7 @@ fun HalamanTambahEditBuku(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
             Button(
                 onClick = {
@@ -339,20 +341,22 @@ fun HalamanTambahEditBuku(
                     )
                 },
                 enabled = !libraryViewModel.isSubmitting,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(dimensionResource(R.dimen.button_height_large))
             ) {
                 if (libraryViewModel.isSubmitting) {
                     CircularProgressIndicator(
                         color = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(22.dp),
-                        strokeWidth = 2.dp
+                        modifier = Modifier.size(dimensionResource(R.dimen.icon_medium_large)),
+                        strokeWidth = dimensionResource(R.dimen.progress_indicator_stroke_small)
                     )
                 } else {
                     Text(
-                        text = if (isEditMode) "Simpan Perubahan" else "Simpan Buku",
+                        text = stringResource(
+                            if (isEditMode) R.string.btn_simpan_perubahan else R.string.btn_simpan_buku
+                        ),
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -371,21 +375,24 @@ private fun GoogleBooksSearchDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Cari di Google Books", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(R.string.dialog_google_books_title), fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 200.dp, max = 420.dp)
+                    .heightIn(
+                        min = dimensionResource(R.dimen.dialog_list_min_height),
+                        max = dimensionResource(R.dimen.dialog_list_max_height)
+                    )
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
                 ) {
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("Judul atau penulis...") },
+                        placeholder = { Text(stringResource(R.string.placeholder_google_books)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -393,15 +400,17 @@ private fun GoogleBooksSearchDialog(
                         onClick = { libraryViewModel.searchGoogleBooks(query) },
                         enabled = !libraryViewModel.isSearchingGoogle
                     ) {
-                        Text("Cari")
+                        Text(stringResource(R.string.btn_cari))
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
 
                 when {
                     libraryViewModel.isSearchingGoogle -> {
-                        LoadingIndicator(modifier = Modifier.height(180.dp))
+                        LoadingIndicator(
+                            modifier = Modifier.height(dimensionResource(R.dimen.dialog_list_min_height))
+                        )
                     }
                     libraryViewModel.googleSearchError != null -> {
                         Text(
@@ -412,14 +421,14 @@ private fun GoogleBooksSearchDialog(
                     }
                     libraryViewModel.hasSearchedGoogle && libraryViewModel.googleSearchResults.isEmpty() -> {
                         Text(
-                            text = "Buku tidak ditemukan. Silakan isi data secara manual.",
+                            text = stringResource(R.string.empty_google_books),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     else -> {
                         LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
                         ) {
                             items(libraryViewModel.googleSearchResults) { item ->
                                 Card(
@@ -427,19 +436,22 @@ private fun GoogleBooksSearchDialog(
                                     colors = CardDefaults.cardColors(
                                         containerColor = MaterialTheme.colorScheme.surfaceVariant
                                     ),
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = RoundedCornerShape(dimensionResource(R.dimen.corner_medium)),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(10.dp),
+                                        modifier = Modifier.padding(dimensionResource(R.dimen.padding_small_medium)),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         BookCoverImage(
                                             coverUrl = item.cover_url,
                                             contentDescription = item.judul,
-                                            modifier = Modifier.size(width = 42.dp, height = 60.dp)
+                                            modifier = Modifier.size(
+                                                width = dimensionResource(R.dimen.cover_mini_width),
+                                                height = dimensionResource(R.dimen.cover_mini_height)
+                                            )
                                         )
-                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small_medium)))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = item.judul,
@@ -454,9 +466,12 @@ private fun GoogleBooksSearchDialog(
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
+                                            val pagesLabel = item.jumlah_halaman?.let {
+                                                stringResource(R.string.format_pages_hlm, it)
+                                            }
                                             val meta = listOfNotNull(
                                                 item.tahun_terbit?.toString(),
-                                                item.jumlah_halaman?.let { "$it hlm" }
+                                                pagesLabel
                                             ).joinToString(" • ")
                                             if (meta.isNotEmpty()) {
                                                 Text(
@@ -477,7 +492,7 @@ private fun GoogleBooksSearchDialog(
         confirmButton = {},
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Tutup")
+                Text(stringResource(R.string.btn_tutup))
             }
         }
     )

@@ -41,8 +41,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.modeldata.CategoryItem
 import com.example.readoir.ui.theme.ErrorRed
 import com.example.readoir.viewmodel.CategoryListUiState
@@ -104,8 +106,8 @@ fun HalamanKategori(
 
     deletingCategory?.let { target ->
         ConfirmActionDialog(
-            title = "Hapus Kategori",
-            message = "Apakah Anda yakin ingin menghapus kategori \"${target.nama_kategori}\"? Data buku di dalamnya tidak akan terhapus.",
+            title = stringResource(R.string.dialog_hapus_kategori_title),
+            message = stringResource(R.string.dialog_hapus_kategori_message, target.nama_kategori),
             onConfirm = {
                 categoryViewModel.deleteCategory(target.id_category)
                 deletingCategory = null
@@ -117,7 +119,7 @@ fun HalamanKategori(
     Scaffold(
         topBar = {
             ReadoirTopAppBar(
-                title = "Manajemen Kategori",
+                title = stringResource(R.string.title_kategori),
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack
             )
@@ -131,7 +133,7 @@ fun HalamanKategori(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Tambah Kategori")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_tambah_kategori))
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -141,15 +143,15 @@ fun HalamanKategori(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = dimensionResource(R.dimen.padding_large))
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
             AppSearchBar(
                 query = categoryViewModel.searchQuery,
                 onQueryChange = { categoryViewModel.onSearchQueryChange(it) },
-                placeholder = "Cari nama kategori..."
+                placeholder = stringResource(R.string.search_kategori_placeholder)
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
 
             when (val state = categoryViewModel.listUiState) {
                 is CategoryListUiState.Loading -> LoadingIndicator()
@@ -159,16 +161,15 @@ fun HalamanKategori(
                 )
                 is CategoryListUiState.Success -> {
                     if (state.categories.isEmpty()) {
-                        val emptyMsg = if (categoryViewModel.searchQuery.isNotBlank()) {
-                            "Kategori tidak ditemukan"
-                        } else {
-                            "Belum ada kategori"
-                        }
+                        val emptyMsg = stringResource(
+                            if (categoryViewModel.searchQuery.isNotBlank()) R.string.empty_kategori_search
+                            else R.string.empty_kategori_list
+                        )
                         EmptyStateView(message = emptyMsg)
                     } else {
                         LazyColumn(
-                            contentPadding = PaddingValues(bottom = 88.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            contentPadding = PaddingValues(bottom = dimensionResource(R.dimen.padding_fab_bottom)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                         ) {
                             items(state.categories, key = { it.id_category }) { item ->
                                 CategoryCard(
@@ -198,24 +199,27 @@ private fun CategoryCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_small)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(
+                    horizontal = dimensionResource(R.dimen.padding_large),
+                    vertical = dimensionResource(R.dimen.padding_medium_large)
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = Icons.Default.Category,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(dimensionResource(R.dimen.icon_large))
             )
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_medium_large)))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = category.nama_kategori,
@@ -223,7 +227,7 @@ private fun CategoryCard(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "${category.jumlah_buku} buku",
+                    text = stringResource(R.string.format_jumlah_buku, category.jumlah_buku),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -231,14 +235,14 @@ private fun CategoryCard(
             IconButton(onClick = onEdit) {
                 Icon(
                     imageVector = Icons.Default.Edit,
-                    contentDescription = "Edit Kategori",
+                    contentDescription = stringResource(R.string.cd_edit_kategori),
                     tint = MaterialTheme.colorScheme.secondary
                 )
             }
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Hapus Kategori",
+                    contentDescription = stringResource(R.string.cd_hapus_kategori),
                     tint = ErrorRed
                 )
             }
@@ -260,7 +264,7 @@ private fun CategoryFormDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (isEdit) "Edit Kategori" else "Tambah Kategori",
+                text = stringResource(if (isEdit) R.string.title_edit_kategori else R.string.title_tambah_kategori),
                 fontWeight = FontWeight.Bold
             )
         },
@@ -268,8 +272,8 @@ private fun CategoryFormDialog(
             OutlinedTextField(
                 value = namaKategori,
                 onValueChange = { namaKategori = it },
-                label = { Text("Nama Kategori") },
-                placeholder = { Text("Contoh: Fiksi, Sains, Sejarah") },
+                label = { Text(stringResource(R.string.label_nama_kategori)) },
+                placeholder = { Text(stringResource(R.string.placeholder_nama_kategori)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -279,12 +283,12 @@ private fun CategoryFormDialog(
                 onClick = { onSave(namaKategori) },
                 enabled = !isSubmitting
             ) {
-                Text(if (isEdit) "Simpan Perubahan" else "Simpan")
+                Text(stringResource(if (isEdit) R.string.btn_simpan_perubahan else R.string.btn_simpan))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isSubmitting) {
-                Text("Batal")
+                Text(stringResource(R.string.btn_batal))
             }
         }
     )

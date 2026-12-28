@@ -41,8 +41,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.ui.theme.AmberAccent
 import com.example.readoir.ui.theme.ErrorRed
 import com.example.readoir.viewmodel.BookDetailUiState
@@ -81,8 +83,8 @@ fun HalamanDetailBuku(
 
     if (showDeleteDialog) {
         ConfirmActionDialog(
-            title = "Hapus Buku",
-            message = "Apakah Anda yakin ingin menghapus buku ini? Seluruh riwayat baca, jurnal, dan ulasan terkait juga akan terhapus.",
+            title = stringResource(R.string.dialog_hapus_buku_title),
+            message = stringResource(R.string.dialog_hapus_buku_message),
             onConfirm = {
                 showDeleteDialog = false
                 libraryViewModel.deleteBook(bookId) {
@@ -96,7 +98,7 @@ fun HalamanDetailBuku(
     Scaffold(
         topBar = {
             ReadoirTopAppBar(
-                title = "Detail Buku",
+                title = stringResource(R.string.title_detail_buku),
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack,
                 actions = {
@@ -104,14 +106,14 @@ fun HalamanDetailBuku(
                         IconButton(onClick = { onEditClick(bookId) }) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
-                                contentDescription = "Edit Buku",
+                                contentDescription = stringResource(R.string.cd_edit_buku),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                         IconButton(onClick = { showDeleteDialog = true }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Hapus Buku",
+                                contentDescription = stringResource(R.string.cd_hapus_buku),
                                 tint = ErrorRed
                             )
                         }
@@ -136,50 +138,54 @@ fun HalamanDetailBuku(
                 } else {
                     0f
                 }
+                val strip = stringResource(R.string.strip_placeholder)
 
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
                         .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .padding(dimensionResource(R.dimen.padding_large)),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
                 ) {
                     Card(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_medium)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
                             verticalAlignment = Alignment.Top
                         ) {
                             BookCoverImage(
                                 coverUrl = book.cover_url,
                                 contentDescription = book.judul,
-                                modifier = Modifier.size(width = 96.dp, height = 140.dp)
+                                modifier = Modifier.size(
+                                    width = dimensionResource(R.dimen.cover_large_width),
+                                    height = dimensionResource(R.dimen.cover_large_height)
+                                )
                             )
-                            Spacer(modifier = Modifier.width(16.dp))
+                            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_large)))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = book.judul,
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
                                 Text(
                                     text = book.penulis,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Spacer(modifier = Modifier.height(10.dp))
+                                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small_medium)))
                                 StatusBadge(status = book.status_baca)
 
                                 if (!book.tanggal_selesai.isNullOrBlank()) {
-                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
                                     Text(
-                                        text = "Selesai: ${book.tanggal_selesai}",
+                                        text = stringResource(R.string.book_selesai_tanggal, book.tanggal_selesai),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -189,25 +195,30 @@ fun HalamanDetailBuku(
                     }
 
                     Card(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = "Progres Membaca",
+                                    text = stringResource(R.string.book_section_progres),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "${book.persentase_progres}% (${book.halaman_terakhir}/${book.jumlah_halaman} hlm)",
+                                    text = stringResource(
+                                        R.string.book_progres_detail,
+                                        book.persentase_progres,
+                                        book.halaman_terakhir,
+                                        book.jumlah_halaman
+                                    ),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold
@@ -217,58 +228,64 @@ fun HalamanDetailBuku(
                                 progress = { progressFraction },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(8.dp)
-                                    .clip(RoundedCornerShape(4.dp))
+                                    .height(dimensionResource(R.dimen.progress_bar_height_large))
+                                    .clip(RoundedCornerShape(dimensionResource(R.dimen.corner_extra_small)))
                             )
                         }
                     }
 
                     Card(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
                         ) {
                             Text(
-                                text = "Informasi Buku",
+                                text = stringResource(R.string.book_section_informasi),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            HorizontalDivider()
-                            MetadataRow("Penerbit", book.penerbit ?: "-")
-                            MetadataRow("Tahun Terbit", book.tahun_terbit?.toString() ?: "-")
-                            MetadataRow("Jumlah Halaman", "${book.jumlah_halaman} halaman")
-                            MetadataRow("Bahasa", book.bahasa ?: "-")
+                            HorizontalDivider(thickness = dimensionResource(R.dimen.divider_thickness))
+                            MetadataRow(stringResource(R.string.label_penerbit), book.penerbit ?: strip)
+                            MetadataRow(stringResource(R.string.label_tahun_terbit), book.tahun_terbit?.toString() ?: strip)
+                            MetadataRow(
+                                stringResource(R.string.label_jumlah_halaman),
+                                stringResource(R.string.format_pages_total, book.jumlah_halaman)
+                            )
+                            MetadataRow(stringResource(R.string.label_bahasa), book.bahasa ?: strip)
 
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
                             Text(
-                                text = "Kategori",
+                                text = stringResource(R.string.label_kategori),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             if (book.categories.isEmpty()) {
                                 Text(
-                                    text = "Belum ada kategori",
+                                    text = stringResource(R.string.empty_book_categories),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             } else {
                                 FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_chip))
                                 ) {
                                     book.categories.forEach { cat ->
                                         Surface(
                                             color = MaterialTheme.colorScheme.primaryContainer,
-                                            shape = RoundedCornerShape(8.dp)
+                                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_medium_small))
                                         ) {
                                             Text(
                                                 text = cat.nama_kategori,
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                                modifier = Modifier.padding(
+                                                    horizontal = dimensionResource(R.dimen.padding_small_medium),
+                                                    vertical = dimensionResource(R.dimen.padding_extra_small)
+                                                )
                                             )
                                         }
                                     }
@@ -281,17 +298,17 @@ fun HalamanDetailBuku(
                     if (rev != null) {
                         Card(
                             onClick = { onOpenReviewDetail(rev.id_review) },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_chip))
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_chip))
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Star,
@@ -299,7 +316,7 @@ fun HalamanDetailBuku(
                                         tint = AmberAccent
                                     )
                                     Text(
-                                        text = "Rating & Ulasan: ${rev.rating}/10",
+                                        text = stringResource(R.string.book_review_score, rev.rating),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -311,7 +328,7 @@ fun HalamanDetailBuku(
                                     )
                                 }
                                 Text(
-                                    text = "Tanggal ulasan: ${rev.tanggal_ulasan} • Ketuk untuk kelola",
+                                    text = stringResource(R.string.book_review_date_hint, rev.tanggal_ulasan),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -320,7 +337,7 @@ fun HalamanDetailBuku(
                     } else {
                         OutlinedButton(
                             onClick = { onAddReviewClick(book.id_book) },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Icon(
@@ -328,8 +345,8 @@ fun HalamanDetailBuku(
                                 contentDescription = null,
                                 tint = AmberAccent
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Beri Rating & Ulasan Buku Ini")
+                            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
+                            Text(stringResource(R.string.btn_beri_ulasan))
                         }
                     }
                 }
