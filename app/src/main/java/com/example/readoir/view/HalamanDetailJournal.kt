@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,10 +39,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
+import com.example.readoir.R
 import com.example.readoir.repositori.LocalFileHelper
 import com.example.readoir.ui.theme.ErrorRed
 import com.example.readoir.viewmodel.JournalDetailUiState
@@ -80,8 +81,8 @@ fun HalamanDetailJournal(
 
     if (showDeleteDialog) {
         ConfirmActionDialog(
-            title = "Hapus Jurnal",
-            message = "Apakah Anda yakin ingin menghapus jurnal ini?",
+            title = stringResource(R.string.dialog_hapus_journal_title),
+            message = stringResource(R.string.dialog_hapus_journal_message),
             onConfirm = {
                 showDeleteDialog = false
                 journalViewModel.deleteJournal(journalId) {
@@ -95,7 +96,7 @@ fun HalamanDetailJournal(
     Scaffold(
         topBar = {
             ReadoirTopAppBar(
-                title = "Detail Jurnal Membaca",
+                title = stringResource(R.string.title_detail_journal),
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack,
                 actions = {
@@ -103,14 +104,14 @@ fun HalamanDetailJournal(
                         IconButton(onClick = { onEditClick(journalId) }) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
-                                contentDescription = "Edit Jurnal",
+                                contentDescription = stringResource(R.string.cd_edit_journal),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                         IconButton(onClick = { showDeleteDialog = true }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Hapus Jurnal",
+                                contentDescription = stringResource(R.string.cd_hapus_journal),
                                 tint = ErrorRed
                             )
                         }
@@ -140,27 +141,30 @@ fun HalamanDetailJournal(
                         .fillMaxSize()
                         .padding(innerPadding)
                         .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .padding(dimensionResource(R.dimen.padding_large)),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
                 ) {
                     if (book != null) {
                         Card(
                             onClick = { onOpenBookDetail(book.id_book) },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_medium)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
-                                modifier = Modifier.padding(14.dp),
+                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium_large)),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 BookCoverImage(
                                     coverUrl = book.cover_url,
                                     contentDescription = book.judul,
-                                    modifier = Modifier.size(width = 52.dp, height = 76.dp)
+                                    modifier = Modifier.size(
+                                        width = dimensionResource(R.dimen.cover_small_width),
+                                        height = dimensionResource(R.dimen.cover_small_height)
+                                    )
                                 )
-                                Spacer(modifier = Modifier.width(12.dp))
+                                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_medium)))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = book.judul,
@@ -180,13 +184,13 @@ fun HalamanDetailJournal(
                     }
 
                     Card(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                         ) {
                             Text(
                                 text = journal.judul_jurnal,
@@ -194,11 +198,11 @@ fun HalamanDetailJournal(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Dibuat pada ${journal.tanggal_dibuat}",
+                                text = stringResource(R.string.journal_created_on, journal.tanggal_dibuat),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            HorizontalDivider()
+                            HorizontalDivider(thickness = dimensionResource(R.dimen.divider_thickness))
                             Text(
                                 text = journal.isi_catatan,
                                 style = MaterialTheme.typography.bodyLarge
@@ -209,16 +213,16 @@ fun HalamanDetailJournal(
                     if (!journal.kutipan.isNullOrBlank() || journal.halaman_kutipan != null) {
                         Surface(
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_chip))
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_chip))
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.FormatQuote,
@@ -226,8 +230,9 @@ fun HalamanDetailJournal(
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                     Text(
-                                        text = "Kutipan Penting" +
-                                            (journal.halaman_kutipan?.let { " • Halaman $it" } ?: ""),
+                                        text = journal.halaman_kutipan?.let {
+                                            stringResource(R.string.journal_section_kutipan_halaman, it)
+                                        } ?: stringResource(R.string.journal_section_kutipan),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -247,25 +252,28 @@ fun HalamanDetailJournal(
 
                     if (attachmentInfo != null) {
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                             ) {
                                 Text(
-                                    text = "Lampiran Penyimpanan Lokal",
+                                    text = stringResource(R.string.journal_section_lampiran),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                HorizontalDivider()
+                                HorizontalDivider(thickness = dimensionResource(R.dimen.divider_thickness))
 
                                 when {
                                     !attachmentInfo.exists -> {
                                         Text(
-                                            text = "File lokal (${attachmentInfo.fileName}) tidak ditemukan di perangkat ini.",
+                                            text = stringResource(
+                                                R.string.journal_attachment_missing,
+                                                attachmentInfo.fileName
+                                            ),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -277,11 +285,15 @@ fun HalamanDetailJournal(
                                             contentScale = ContentScale.FillWidth,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .heightIn(max = 320.dp)
-                                                .clip(RoundedCornerShape(12.dp))
+                                                .heightIn(max = dimensionResource(R.dimen.attachment_detail_max_height))
+                                                .clip(RoundedCornerShape(dimensionResource(R.dimen.corner_large)))
                                         )
                                         Text(
-                                            text = "${attachmentInfo.fileName} (${attachmentInfo.sizeKb} KB)",
+                                            text = stringResource(
+                                                R.string.journal_attachment_image_meta,
+                                                attachmentInfo.fileName,
+                                                attachmentInfo.sizeKb
+                                            ),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -289,13 +301,13 @@ fun HalamanDetailJournal(
                                     else -> {
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                                         ) {
                                             Icon(
                                                 imageVector = Icons.AutoMirrored.Filled.InsertDriveFile,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(32.dp)
+                                                modifier = Modifier.size(dimensionResource(R.dimen.icon_extra_large))
                                             )
                                             Column {
                                                 Text(
@@ -304,7 +316,10 @@ fun HalamanDetailJournal(
                                                     fontWeight = FontWeight.SemiBold
                                                 )
                                                 Text(
-                                                    text = "${attachmentInfo.sizeKb} KB • Tersimpan di filesDir aplikasi",
+                                                    text = stringResource(
+                                                        R.string.journal_attachment_file_meta,
+                                                        attachmentInfo.sizeKb
+                                                    ),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
@@ -317,13 +332,13 @@ fun HalamanDetailJournal(
                                             if (!previewText.isNullOrBlank()) {
                                                 Surface(
                                                     color = MaterialTheme.colorScheme.surfaceVariant,
-                                                    shape = RoundedCornerShape(8.dp),
+                                                    shape = RoundedCornerShape(dimensionResource(R.dimen.corner_medium_small)),
                                                     modifier = Modifier.fillMaxWidth()
                                                 ) {
                                                     Text(
                                                         text = previewText,
                                                         style = MaterialTheme.typography.bodySmall,
-                                                        modifier = Modifier.padding(12.dp)
+                                                        modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium))
                                                     )
                                                 }
                                             }

@@ -33,9 +33,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.modeldata.ReadingSessionItem
 import com.example.readoir.viewmodel.SessionListUiState
 import com.example.readoir.viewmodel.TrackerViewModel
@@ -74,7 +76,7 @@ fun HalamanTracker(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Tambah Aktivitas Membaca")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_tambah_tracker))
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -85,17 +87,17 @@ fun HalamanTracker(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = dimensionResource(R.dimen.padding_large))
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
             AppSearchBar(
                 query = trackerViewModel.searchQuery,
                 onQueryChange = { trackerViewModel.onSearchQueryChange(it) },
-                placeholder = "Cari judul buku atau tanggal (YYYY-MM-DD)..."
+                placeholder = stringResource(R.string.search_tracker_placeholder)
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
 
             when (val state = trackerViewModel.listUiState) {
                 is SessionListUiState.Loading -> LoadingIndicator()
@@ -105,16 +107,15 @@ fun HalamanTracker(
                 )
                 is SessionListUiState.Success -> {
                     if (state.sessions.isEmpty()) {
-                        val emptyMsg = if (trackerViewModel.searchQuery.isNotBlank()) {
-                            "Aktivitas membaca tidak ditemukan"
-                        } else {
-                            "Belum ada riwayat aktivitas membaca"
-                        }
+                        val emptyMsg = stringResource(
+                            if (trackerViewModel.searchQuery.isNotBlank()) R.string.empty_tracker_search
+                            else R.string.empty_tracker_list
+                        )
                         EmptyStateView(message = emptyMsg)
                     } else {
                         LazyColumn(
-                            contentPadding = PaddingValues(bottom = 88.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            contentPadding = PaddingValues(bottom = dimensionResource(R.dimen.padding_fab_bottom)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                         ) {
                             items(state.sessions, key = { it.id_session }) { item ->
                                 ReadingSessionCard(
@@ -137,41 +138,44 @@ private fun ReadingSessionCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_small)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(dimensionResource(R.dimen.padding_medium_large)),
             verticalAlignment = Alignment.CenterVertically
         ) {
             BookCoverImage(
                 coverUrl = session.book?.cover_url,
-                contentDescription = session.book?.judul ?: "Buku",
-                modifier = Modifier.size(width = 52.dp, height = 76.dp)
+                contentDescription = session.book?.judul ?: stringResource(R.string.book_fallback_label),
+                modifier = Modifier.size(
+                    width = dimensionResource(R.dimen.cover_small_width),
+                    height = dimensionResource(R.dimen.cover_small_height)
+                )
             )
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_medium_large)))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = session.book?.judul ?: "Buku #${session.id_book}",
+                    text = session.book?.judul ?: stringResource(R.string.book_fallback_id, session.id_book),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_chip))
                 ) {
                     Icon(
                         imageVector = Icons.Default.CalendarToday,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(dimensionResource(R.dimen.icon_extra_small))
                     )
                     Text(
                         text = session.tanggal_membaca,
@@ -179,40 +183,47 @@ private fun ReadingSessionCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     session.durasi_menit?.let { durasi ->
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_extra_small)))
                         Icon(
                             imageVector = Icons.Default.Timer,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(dimensionResource(R.dimen.icon_extra_small))
                         )
                         Text(
-                            text = "$durasi mnt",
+                            text = stringResource(R.string.format_durasi_short, durasi),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_chip)))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
                 ) {
                     Text(
-                        text = "Hlm ${session.halaman_awal} – ${session.halaman_akhir}",
+                        text = stringResource(
+                            R.string.format_rentang_halaman,
+                            session.halaman_awal,
+                            session.halaman_akhir
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium
                     )
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(6.dp)
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_small))
                     ) {
                         Text(
-                            text = "+${session.jumlah_halaman_dibaca} hlm",
+                            text = stringResource(R.string.format_plus_halaman, session.jumlah_halaman_dibaca),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            modifier = Modifier.padding(
+                                horizontal = dimensionResource(R.dimen.padding_small),
+                                vertical = dimensionResource(R.dimen.padding_extra_small)
+                            )
                         )
                     }
                 }

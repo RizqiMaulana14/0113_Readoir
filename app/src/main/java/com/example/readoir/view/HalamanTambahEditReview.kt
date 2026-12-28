@@ -23,12 +23,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -43,8 +43,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.ui.theme.AmberAccent
 import com.example.readoir.viewmodel.ReviewDetailUiState
 import com.example.readoir.viewmodel.ReviewViewModel
@@ -105,7 +107,7 @@ fun HalamanTambahEditReview(
     Scaffold(
         topBar = {
             ReadoirTopAppBar(
-                title = if (isEditMode) "Edit Rating & Ulasan" else "Tambah Rating & Ulasan",
+                title = stringResource(if (isEditMode) R.string.title_edit_review else R.string.title_tambah_review),
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack
             )
@@ -118,23 +120,23 @@ fun HalamanTambahEditReview(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(dimensionResource(R.dimen.padding_large)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
         ) {
             if (isEditMode) {
                 Card(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
+                    Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium_large))) {
                         Text(
-                            text = "Buku yang Diulas",
+                            text = stringResource(R.string.review_book_header),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = selectedBookTitle.ifBlank { "Memuat buku..." },
+                            text = selectedBookTitle.ifBlank { stringResource(R.string.review_loading_book) },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -149,14 +151,13 @@ fun HalamanTambahEditReview(
                         value = selectedBookTitle,
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("Pilih Buku (Belum Diulas) *") },
+                        label = { Text(stringResource(R.string.label_pilih_buku_unreviewed_req)) },
                         placeholder = {
                             Text(
-                                if (reviewViewModel.isLoadingUnreviewed) {
-                                    "Memuat daftar buku..."
-                                } else {
-                                    "Pilih buku..."
-                                }
+                                stringResource(
+                                    if (reviewViewModel.isLoadingUnreviewed) R.string.placeholder_memuat_buku
+                                    else R.string.placeholder_pilih_buku_short
+                                )
                             )
                         },
                         trailingIcon = {
@@ -172,7 +173,7 @@ fun HalamanTambahEditReview(
                     ) {
                         if (reviewViewModel.unreviewedBooks.isEmpty()) {
                             DropdownMenuItem(
-                                text = { Text("Semua buku di koleksi sudah memiliki ulasan (atau koleksi masih kosong)") },
+                                text = { Text(stringResource(R.string.empty_unreviewed_books)) },
                                 onClick = { dropdownExpanded = false }
                             )
                         } else {
@@ -191,13 +192,13 @@ fun HalamanTambahEditReview(
             }
 
             Card(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -205,7 +206,7 @@ fun HalamanTambahEditReview(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Skor Rating (1–10) *",
+                            text = stringResource(R.string.label_skor_rating_req),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -214,11 +215,11 @@ fun HalamanTambahEditReview(
                                 imageVector = Icons.Default.Star,
                                 contentDescription = null,
                                 tint = AmberAccent,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(dimensionResource(R.dimen.icon_medium))
                             )
-                            Spacer(modifier = Modifier.width(4.dp))
+                            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_extra_small)))
                             Text(
-                                text = "$rating / 10",
+                                text = stringResource(R.string.format_rating_spaced, rating),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = AmberAccent
@@ -227,8 +228,8 @@ fun HalamanTambahEditReview(
                     }
 
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_chip))
                     ) {
                         (1..10).forEach { score ->
                             FilterChip(
@@ -244,14 +245,14 @@ fun HalamanTambahEditReview(
             OutlinedTextField(
                 value = ulasan,
                 onValueChange = { ulasan = it },
-                label = { Text("Ulasan Evaluasi Bacaan (Opsional)") },
-                placeholder = { Text("Tuliskan kesan, kelebihan, atau evaluasi pribadimu...") },
+                label = { Text(stringResource(R.string.label_ulasan_opt)) },
+                placeholder = { Text(stringResource(R.string.placeholder_ulasan)) },
                 minLines = 4,
                 maxLines = 8,
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
             Button(
                 onClick = {
@@ -264,20 +265,20 @@ fun HalamanTambahEditReview(
                     )
                 },
                 enabled = !reviewViewModel.isSubmitting,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(dimensionResource(R.dimen.button_height_large))
             ) {
                 if (reviewViewModel.isSubmitting) {
                     CircularProgressIndicator(
                         color = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(22.dp),
-                        strokeWidth = 2.dp
+                        modifier = Modifier.size(dimensionResource(R.dimen.icon_medium_large)),
+                        strokeWidth = dimensionResource(R.dimen.progress_indicator_stroke_small)
                     )
                 } else {
                     Text(
-                        text = if (isEditMode) "Simpan Perubahan" else "Simpan",
+                        text = stringResource(if (isEditMode) R.string.btn_simpan_perubahan else R.string.btn_simpan),
                         fontWeight = FontWeight.SemiBold
                     )
                 }

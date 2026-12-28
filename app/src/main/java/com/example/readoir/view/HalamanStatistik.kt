@@ -36,10 +36,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.modeldata.MonthlyTrendItem
 import com.example.readoir.modeldata.TopRatedBookItem
 import com.example.readoir.ui.theme.AmberAccent
@@ -59,7 +61,7 @@ fun HalamanStatistik(
     Scaffold(
         topBar = {
             ReadoirTopAppBar(
-                title = "Statistik Membaca",
+                title = stringResource(R.string.title_statistik),
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack
             )
@@ -70,15 +72,15 @@ fun HalamanStatistik(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = dimensionResource(R.dimen.padding_large))
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
                 StatisticsViewModel.PERIOD_OPTIONS.forEach { option ->
                     FilterChip(
@@ -89,7 +91,7 @@ fun HalamanStatistik(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small_medium)))
 
             when (val state = statisticsViewModel.uiState) {
                 is StatisticsUiState.Loading -> LoadingIndicator()
@@ -105,80 +107,79 @@ fun HalamanStatistik(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(bottom = 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                            .padding(bottom = dimensionResource(R.dimen.padding_huge)),
+                        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
                     ) {
                         if (!data.has_activity) {
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceVariant,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "Belum ada data aktivitas membaca",
+                                    text = stringResource(R.string.stat_empty_activity),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(16.dp)
+                                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
                                 )
                             }
                         }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
                         ) {
                             MetricCard(
-                                label = "Buku Selesai",
+                                label = stringResource(R.string.stat_card_buku_selesai),
                                 value = summary.completed_books.toString(),
-                                subLabel = "Completed",
+                                subLabel = stringResource(R.string.stat_sub_completed),
                                 modifier = Modifier.weight(1f)
                             )
                             MetricCard(
-                                label = "Sedang Dibaca",
+                                label = stringResource(R.string.stat_card_sedang_dibaca),
                                 value = summary.currently_reading_books.toString(),
-                                subLabel = "Currently Reading",
+                                subLabel = stringResource(R.string.stat_sub_currently_reading),
                                 modifier = Modifier.weight(1f)
                             )
                         }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
                         ) {
                             MetricCard(
-                                label = "Total Halaman",
+                                label = stringResource(R.string.stat_card_total_halaman),
                                 value = summary.total_pages_read.toString(),
-                                subLabel = "${summary.total_sessions} sesi baca",
+                                subLabel = stringResource(R.string.stat_sub_sesi_baca, summary.total_sessions),
                                 modifier = Modifier.weight(1f)
                             )
                             MetricCard(
-                                label = "Rata-rata / Hari",
+                                label = stringResource(R.string.stat_card_rata_halaman),
                                 value = "${summary.avg_pages_per_day}",
-                                subLabel = "halaman per hari",
+                                subLabel = stringResource(R.string.stat_sub_halaman_per_hari),
                                 modifier = Modifier.weight(1f)
                             )
                         }
 
-                        // Tren Membaca Bulanan (Grafik Batang Canvas Compose)
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
                             ) {
                                 Text(
-                                    text = "Tren Membaca Bulanan",
+                                    text = stringResource(R.string.stat_section_tren_bulanan),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                HorizontalDivider()
+                                HorizontalDivider(thickness = dimensionResource(R.dimen.divider_thickness))
                                 if (data.monthly_trend.isEmpty()) {
                                     Text(
-                                        text = "Belum ada riwayat halaman terbaca pada periode ini.",
+                                        text = stringResource(R.string.stat_empty_tren),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -188,31 +189,32 @@ fun HalamanStatistik(
                             }
                         }
 
-                        // Distribusi Kategori
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                             ) {
                                 Text(
-                                    text = "Distribusi Koleksi Berdasarkan Kategori",
+                                    text = stringResource(R.string.stat_section_distribusi_kategori),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                HorizontalDivider()
+                                HorizontalDivider(thickness = dimensionResource(R.dimen.divider_thickness))
                                 if (data.category_distribution.isEmpty()) {
                                     Text(
-                                        text = "Belum ada buku yang dikelompokkan ke dalam kategori.",
+                                        text = stringResource(R.string.stat_empty_kategori),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 } else {
                                     data.category_distribution.forEach { cat ->
-                                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
+                                        ) {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.SpaceBetween
@@ -223,7 +225,11 @@ fun HalamanStatistik(
                                                     fontWeight = FontWeight.Medium
                                                 )
                                                 Text(
-                                                    text = "${cat.jumlah_buku} buku (${cat.persentase}%)",
+                                                    text = stringResource(
+                                                        R.string.stat_kategori_count,
+                                                        cat.jumlah_buku,
+                                                        cat.persentase
+                                                    ),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     color = MaterialTheme.colorScheme.primary,
                                                     fontWeight = FontWeight.SemiBold
@@ -233,8 +239,8 @@ fun HalamanStatistik(
                                                 progress = { (cat.persentase / 100f).coerceIn(0f, 1f) },
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .height(7.dp)
-                                                    .clip(RoundedCornerShape(4.dp))
+                                                    .height(dimensionResource(R.dimen.progress_bar_height_medium))
+                                                    .clip(RoundedCornerShape(dimensionResource(R.dimen.corner_extra_small)))
                                             )
                                         }
                                     }
@@ -242,25 +248,24 @@ fun HalamanStatistik(
                             }
                         }
 
-                        // Buku Rating Tertinggi
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                             ) {
                                 Text(
-                                    text = "Buku dengan Rating Tertinggi",
+                                    text = stringResource(R.string.stat_section_top_rated),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                HorizontalDivider()
+                                HorizontalDivider(thickness = dimensionResource(R.dimen.divider_thickness))
                                 if (data.top_rated_books.isEmpty()) {
                                     Text(
-                                        text = "Belum ada penilaian buku.",
+                                        text = stringResource(R.string.stat_empty_top_rated),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -289,25 +294,25 @@ private fun MetricCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_small)),
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium_large))) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_chip)))
             Text(
                 text = value,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_tiny)))
             Text(
                 text = subLabel,
                 style = MaterialTheme.typography.labelSmall,
@@ -327,14 +332,14 @@ private fun MonthlyBarChart(items: List<MonthlyTrendItem>) {
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium_large)),
         verticalAlignment = Alignment.Bottom
     ) {
         items.forEach { monthItem ->
             val ratio = (monthItem.total_pages.toFloat() / maxPages.toFloat()).coerceIn(0f, 1f)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.width(56.dp)
+                modifier = Modifier.width(dimensionResource(R.dimen.chart_column_width))
             ) {
                 Text(
                     text = "${monthItem.total_pages}",
@@ -342,11 +347,11 @@ private fun MonthlyBarChart(items: List<MonthlyTrendItem>) {
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
                 Box(
                     modifier = Modifier
-                        .width(28.dp)
-                        .height(110.dp)
+                        .width(dimensionResource(R.dimen.chart_bar_width))
+                        .height(dimensionResource(R.dimen.chart_bar_height))
                 ) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         drawRoundRect(
@@ -364,7 +369,7 @@ private fun MonthlyBarChart(items: List<MonthlyTrendItem>) {
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_chip)))
                 Text(
                     text = monthItem.label,
                     style = MaterialTheme.typography.labelSmall,
@@ -385,19 +390,22 @@ private fun TopRatedBookRow(
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_small_medium)),
             verticalAlignment = Alignment.CenterVertically
         ) {
             BookCoverImage(
                 coverUrl = item.cover_url,
                 contentDescription = item.judul,
-                modifier = Modifier.size(width = 42.dp, height = 60.dp)
+                modifier = Modifier.size(
+                    width = dimensionResource(R.dimen.cover_mini_width),
+                    height = dimensionResource(R.dimen.cover_mini_height)
+                )
             )
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_medium)))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.judul,
@@ -416,17 +424,17 @@ private fun TopRatedBookRow(
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.Star,
                     contentDescription = null,
                     tint = AmberAccent,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(dimensionResource(R.dimen.icon_medium_small))
                 )
-                Spacer(modifier = Modifier.width(3.dp))
+                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_extra_small)))
                 Text(
-                    text = "${item.rating}/10",
+                    text = stringResource(R.string.format_rating_compact, item.rating),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = AmberAccent

@@ -51,10 +51,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
+import com.example.readoir.R
 import com.example.readoir.repositori.LocalFileHelper
 import com.example.readoir.viewmodel.JournalDetailUiState
 import com.example.readoir.viewmodel.JournalViewModel
@@ -69,6 +71,7 @@ fun HalamanTambahEditJournal(
     val isEditMode = journalId != null
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val defaultPickedFileLabel = stringResource(R.string.journal_file_terpilih_default)
 
     var selectedBookId by remember { mutableStateOf<Int?>(null) }
     var judulJurnal by remember { mutableStateOf("") }
@@ -136,8 +139,8 @@ fun HalamanTambahEditJournal(
     val selectedBookTitle = selectedBook?.judul ?: fallbackBook?.judul ?: ""
     val maxPages = selectedBook?.jumlah_halaman ?: fallbackBook?.jumlah_halaman
 
-    val pickedFileName = remember(pickedFileUri) {
-        pickedFileUri?.let { LocalFileHelper.queryDisplayName(context, it) ?: "File terpilih" }
+    val pickedFileName = remember(pickedFileUri, defaultPickedFileLabel) {
+        pickedFileUri?.let { LocalFileHelper.queryDisplayName(context, it) ?: defaultPickedFileLabel }
     }
     val pickedMimeType = remember(pickedFileUri) {
         pickedFileUri?.let { context.contentResolver.getType(it).orEmpty() }
@@ -149,7 +152,7 @@ fun HalamanTambahEditJournal(
     Scaffold(
         topBar = {
             ReadoirTopAppBar(
-                title = if (isEditMode) "Edit Jurnal Membaca" else "Tambah Jurnal Membaca",
+                title = stringResource(if (isEditMode) R.string.title_edit_journal else R.string.title_tambah_journal),
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack
             )
@@ -162,8 +165,8 @@ fun HalamanTambahEditJournal(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(dimensionResource(R.dimen.padding_large)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium_large))
         ) {
             ExposedDropdownMenuBox(
                 expanded = bookDropdownExpanded,
@@ -171,14 +174,18 @@ fun HalamanTambahEditJournal(
             ) {
                 OutlinedTextField(
                     value = if (selectedBookTitle.isNotBlank()) {
-                        if (maxPages != null) "$selectedBookTitle ($maxPages hlm)" else selectedBookTitle
+                        if (maxPages != null) {
+                            stringResource(R.string.format_book_dropdown_pages, selectedBookTitle, maxPages)
+                        } else {
+                            selectedBookTitle
+                        }
                     } else {
                         ""
                     },
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Pilih Buku Terkait *") },
-                    placeholder = { Text("Pilih buku dari koleksi...") },
+                    label = { Text(stringResource(R.string.label_pilih_buku_terkait_req)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_pilih_buku)) },
                     trailingIcon = {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = bookDropdownExpanded)
                     },
@@ -192,13 +199,21 @@ fun HalamanTambahEditJournal(
                 ) {
                     if (journalViewModel.availableBooks.isEmpty()) {
                         DropdownMenuItem(
-                            text = { Text("Belum ada koleksi buku. Tambahkan buku dulu.") },
+                            text = { Text(stringResource(R.string.empty_books_for_form)) },
                             onClick = { bookDropdownExpanded = false }
                         )
                     } else {
                         journalViewModel.availableBooks.forEach { book ->
                             DropdownMenuItem(
-                                text = { Text("${book.judul} (${book.jumlah_halaman} hlm)") },
+                                text = {
+                                    Text(
+                                        stringResource(
+                                            R.string.format_book_dropdown_pages,
+                                            book.judul,
+                                            book.jumlah_halaman
+                                        )
+                                    )
+                                },
                                 onClick = {
                                     selectedBookId = book.id_book
                                     bookDropdownExpanded = false
@@ -212,8 +227,8 @@ fun HalamanTambahEditJournal(
             OutlinedTextField(
                 value = judulJurnal,
                 onValueChange = { judulJurnal = it },
-                label = { Text("Judul Jurnal *") },
-                placeholder = { Text("Contoh: Refleksi Bab 3 - Kebiasaan Kecil") },
+                label = { Text(stringResource(R.string.label_judul_jurnal_req)) },
+                placeholder = { Text(stringResource(R.string.placeholder_judul_jurnal)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -221,8 +236,8 @@ fun HalamanTambahEditJournal(
             OutlinedTextField(
                 value = isiCatatan,
                 onValueChange = { isiCatatan = it },
-                label = { Text("Isi Catatan / Refleksi *") },
-                placeholder = { Text("Tuliskan rangkuman atau pemikiranmu...") },
+                label = { Text(stringResource(R.string.label_isi_catatan_req)) },
+                placeholder = { Text(stringResource(R.string.placeholder_isi_catatan)) },
                 minLines = 4,
                 maxLines = 8,
                 modifier = Modifier.fillMaxWidth()
@@ -231,8 +246,8 @@ fun HalamanTambahEditJournal(
             OutlinedTextField(
                 value = kutipan,
                 onValueChange = { kutipan = it },
-                label = { Text("Kutipan Penting (Opsional)") },
-                placeholder = { Text("Kalimat menarik dari buku...") },
+                label = { Text(stringResource(R.string.label_kutipan_opt)) },
+                placeholder = { Text(stringResource(R.string.placeholder_kutipan)) },
                 minLines = 2,
                 maxLines = 4,
                 modifier = Modifier.fillMaxWidth()
@@ -244,9 +259,9 @@ fun HalamanTambahEditJournal(
                 label = {
                     Text(
                         if (maxPages != null) {
-                            "Nomor Halaman Kutipan (Opsional, 1–$maxPages)"
+                            stringResource(R.string.label_halaman_kutipan_max_opt, maxPages)
                         } else {
-                            "Nomor Halaman Kutipan (Opsional)"
+                            stringResource(R.string.label_halaman_kutipan_opt)
                         }
                     )
                 },
@@ -256,41 +271,49 @@ fun HalamanTambahEditJournal(
             )
 
             Card(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium_large)),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                 ) {
                     Text(
-                        text = "Lampiran Gambar / File Lokal (Opsional)",
+                        text = stringResource(R.string.journal_lampiran_card_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
                     ) {
                         OutlinedButton(
                             onClick = { imagePickerLauncher.launch("image/*") },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_medium)),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Pilih Gambar")
+                            Icon(
+                                Icons.Default.Image,
+                                contentDescription = null,
+                                modifier = Modifier.size(dimensionResource(R.dimen.icon_medium_small))
+                            )
+                            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_chip)))
+                            Text(stringResource(R.string.btn_pilih_gambar))
                         }
                         OutlinedButton(
                             onClick = { documentPickerLauncher.launch(arrayOf("*/*")) },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_medium)),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Icon(Icons.Default.AttachFile, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Pilih File")
+                            Icon(
+                                Icons.Default.AttachFile,
+                                contentDescription = null,
+                                modifier = Modifier.size(dimensionResource(R.dimen.icon_medium_small))
+                            )
+                            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_chip)))
+                            Text(stringResource(R.string.btn_pilih_file))
                         }
                     }
 
@@ -302,25 +325,31 @@ fun HalamanTambahEditJournal(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "Baru dipilih: ${pickedFileName.orEmpty()}",
+                                    text = stringResource(
+                                        R.string.journal_file_baru_dipilih,
+                                        pickedFileName.orEmpty()
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.weight(1f)
                                 )
                                 IconButton(onClick = { pickedFileUri = null }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Batal pilih")
+                                    Icon(
+                                        Icons.Default.Close,
+                                        contentDescription = stringResource(R.string.cd_batal_pilih)
+                                    )
                                 }
                             }
                             if (pickedMimeType?.startsWith("image/") == true) {
                                 SubcomposeAsyncImage(
                                     model = pickedFileUri,
-                                    contentDescription = "Pratinjau lampiran baru",
+                                    contentDescription = stringResource(R.string.cd_pratinjau_lampiran),
                                     contentScale = ContentScale.FillWidth,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .heightIn(max = 220.dp)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .heightIn(max = dimensionResource(R.dimen.attachment_preview_max_height))
+                                        .clip(RoundedCornerShape(dimensionResource(R.dimen.corner_medium)))
                                 )
                             }
                         }
@@ -331,13 +360,16 @@ fun HalamanTambahEditJournal(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "Tersimpan: ${existingInfo.fileName}",
+                                    text = stringResource(R.string.journal_file_tersimpan, existingInfo.fileName),
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Medium,
                                     modifier = Modifier.weight(1f)
                                 )
                                 IconButton(onClick = { existingFilePath = null }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Hapus lampiran")
+                                    Icon(
+                                        Icons.Default.Close,
+                                        contentDescription = stringResource(R.string.cd_hapus_lampiran)
+                                    )
                                 }
                             }
                             if (existingInfo.exists && existingInfo.isImage) {
@@ -347,14 +379,14 @@ fun HalamanTambahEditJournal(
                                     contentScale = ContentScale.FillWidth,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .heightIn(max = 220.dp)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .heightIn(max = dimensionResource(R.dimen.attachment_preview_max_height))
+                                        .clip(RoundedCornerShape(dimensionResource(R.dimen.corner_medium)))
                                 )
                             }
                         }
                         else -> {
                             Text(
-                                text = "Belum ada lampiran dipilih. File akan disalin ke penyimpanan internal aplikasi (filesDir).",
+                                text = stringResource(R.string.journal_lampiran_empty_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -363,7 +395,7 @@ fun HalamanTambahEditJournal(
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_chip)))
 
             Button(
                 onClick = {
@@ -382,20 +414,20 @@ fun HalamanTambahEditJournal(
                     )
                 },
                 enabled = !journalViewModel.isSubmitting,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(dimensionResource(R.dimen.button_height_large))
             ) {
                 if (journalViewModel.isSubmitting) {
                     CircularProgressIndicator(
                         color = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(22.dp),
-                        strokeWidth = 2.dp
+                        modifier = Modifier.size(dimensionResource(R.dimen.icon_medium_large)),
+                        strokeWidth = dimensionResource(R.dimen.progress_indicator_stroke_small)
                     )
                 } else {
                     Text(
-                        text = if (isEditMode) "Simpan Perubahan" else "Simpan",
+                        text = stringResource(if (isEditMode) R.string.btn_simpan_perubahan else R.string.btn_simpan),
                         fontWeight = FontWeight.SemiBold
                     )
                 }

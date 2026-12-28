@@ -34,8 +34,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.ui.theme.ErrorRed
 import com.example.readoir.viewmodel.SessionDetailUiState
 import com.example.readoir.viewmodel.TrackerViewModel
@@ -71,8 +73,8 @@ fun HalamanDetailTracker(
 
     if (showDeleteDialog) {
         ConfirmActionDialog(
-            title = "Hapus Riwayat Membaca",
-            message = "Apakah Anda yakin ingin menghapus riwayat membaca ini?",
+            title = stringResource(R.string.dialog_hapus_tracker_title),
+            message = stringResource(R.string.dialog_hapus_tracker_message),
             onConfirm = {
                 showDeleteDialog = false
                 trackerViewModel.deleteSession(sessionId) {
@@ -86,7 +88,7 @@ fun HalamanDetailTracker(
     Scaffold(
         topBar = {
             ReadoirTopAppBar(
-                title = "Detail Aktivitas Membaca",
+                title = stringResource(R.string.title_detail_tracker),
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack,
                 actions = {
@@ -94,14 +96,14 @@ fun HalamanDetailTracker(
                         IconButton(onClick = { onEditClick(sessionId) }) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
-                                contentDescription = "Edit Aktivitas",
+                                contentDescription = stringResource(R.string.cd_edit_tracker),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                         IconButton(onClick = { showDeleteDialog = true }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Hapus Aktivitas",
+                                contentDescription = stringResource(R.string.cd_hapus_tracker),
                                 tint = ErrorRed
                             )
                         }
@@ -128,27 +130,30 @@ fun HalamanDetailTracker(
                         .fillMaxSize()
                         .padding(innerPadding)
                         .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .padding(dimensionResource(R.dimen.padding_large)),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
                 ) {
                     if (book != null) {
                         Card(
                             onClick = { onOpenBookDetail(book.id_book) },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_medium)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
-                                modifier = Modifier.padding(16.dp),
+                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 BookCoverImage(
                                     coverUrl = book.cover_url,
                                     contentDescription = book.judul,
-                                    modifier = Modifier.size(width = 64.dp, height = 92.dp)
+                                    modifier = Modifier.size(
+                                        width = dimensionResource(R.dimen.cover_medium_width),
+                                        height = dimensionResource(R.dimen.cover_medium_height)
+                                    )
                                 )
-                                Spacer(modifier = Modifier.width(14.dp))
+                                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_medium_large)))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = book.judul,
@@ -162,16 +167,20 @@ fun HalamanDetailTracker(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
                                     ) {
                                         if (book.status_baca.isNotBlank()) {
                                             StatusBadge(status = book.status_baca)
                                         }
                                         Text(
-                                            text = "${book.halaman_terakhir}/${book.jumlah_halaman} hlm",
+                                            text = stringResource(
+                                                R.string.format_pages_compact,
+                                                book.halaman_terakhir,
+                                                book.jumlah_halaman
+                                            ),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -182,31 +191,38 @@ fun HalamanDetailTracker(
                     }
 
                     Card(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                         ) {
                             Text(
-                                text = "Rincian Sesi Bacaan",
+                                text = stringResource(R.string.tracker_section_rincian),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            HorizontalDivider()
-                            TrackerDetailRow("Tanggal Membaca", session.tanggal_membaca)
-                            TrackerDetailRow("Halaman Awal", "Halaman ${session.halaman_awal}")
-                            TrackerDetailRow("Halaman Akhir", "Halaman ${session.halaman_akhir}")
+                            HorizontalDivider(thickness = dimensionResource(R.dimen.divider_thickness))
+                            TrackerDetailRow(stringResource(R.string.label_tanggal_membaca), session.tanggal_membaca)
                             TrackerDetailRow(
-                                "Jumlah Halaman Terbaca",
-                                "${session.jumlah_halaman_dibaca} halaman",
+                                stringResource(R.string.label_halaman_awal),
+                                stringResource(R.string.format_halaman_nomor, session.halaman_awal)
+                            )
+                            TrackerDetailRow(
+                                stringResource(R.string.label_halaman_akhir),
+                                stringResource(R.string.format_halaman_nomor, session.halaman_akhir)
+                            )
+                            TrackerDetailRow(
+                                stringResource(R.string.label_jumlah_halaman_terbaca),
+                                stringResource(R.string.format_pages_total, session.jumlah_halaman_dibaca),
                                 highlight = true
                             )
                             TrackerDetailRow(
-                                "Durasi Membaca",
-                                session.durasi_menit?.let { "$it menit" } ?: "-"
+                                stringResource(R.string.label_durasi_membaca),
+                                session.durasi_menit?.let { stringResource(R.string.format_durasi_full, it) }
+                                    ?: stringResource(R.string.strip_placeholder)
                             )
                         }
                     }

@@ -32,9 +32,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.modeldata.ReviewItem
 import com.example.readoir.ui.theme.AmberAccent
 import com.example.readoir.viewmodel.ReviewListUiState
@@ -70,7 +72,7 @@ fun HalamanReview(
     Scaffold(
         topBar = {
             ReadoirTopAppBar(
-                title = "Rating & Ulasan",
+                title = stringResource(R.string.title_review),
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack
             )
@@ -81,7 +83,7 @@ fun HalamanReview(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Tambah Ulasan")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_tambah_review))
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -91,17 +93,17 @@ fun HalamanReview(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = dimensionResource(R.dimen.padding_large))
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
             AppSearchBar(
                 query = reviewViewModel.searchQuery,
                 onQueryChange = { reviewViewModel.onSearchQueryChange(it) },
-                placeholder = "Cari judul buku atau isi ulasan..."
+                placeholder = stringResource(R.string.search_review_placeholder)
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
 
             when (val state = reviewViewModel.listUiState) {
                 is ReviewListUiState.Loading -> LoadingIndicator()
@@ -111,16 +113,15 @@ fun HalamanReview(
                 )
                 is ReviewListUiState.Success -> {
                     if (state.reviews.isEmpty()) {
-                        val emptyMsg = if (reviewViewModel.searchQuery.isNotBlank()) {
-                            "Ulasan tidak ditemukan"
-                        } else {
-                            "Belum ada rating dan ulasan"
-                        }
+                        val emptyMsg = stringResource(
+                            if (reviewViewModel.searchQuery.isNotBlank()) R.string.empty_review_search
+                            else R.string.empty_review_list
+                        )
                         EmptyStateView(message = emptyMsg)
                     } else {
                         LazyColumn(
-                            contentPadding = PaddingValues(bottom = 88.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            contentPadding = PaddingValues(bottom = dimensionResource(R.dimen.padding_fab_bottom)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                         ) {
                             items(state.reviews, key = { it.id_review }) { item ->
                                 ReviewCard(
@@ -143,23 +144,26 @@ private fun ReviewCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_small)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(dimensionResource(R.dimen.padding_medium_large)),
             verticalAlignment = Alignment.Top
         ) {
             BookCoverImage(
                 coverUrl = review.book?.cover_url,
-                contentDescription = review.book?.judul ?: "Buku",
-                modifier = Modifier.size(width = 56.dp, height = 82.dp)
+                contentDescription = review.book?.judul ?: stringResource(R.string.book_fallback_label),
+                modifier = Modifier.size(
+                    width = dimensionResource(R.dimen.cover_review_width),
+                    height = dimensionResource(R.dimen.cover_review_height)
+                )
             )
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_medium_large)))
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -167,31 +171,34 @@ private fun ReviewCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = review.book?.judul ?: "Buku #${review.id_book}",
+                        text = review.book?.judul ?: stringResource(R.string.book_fallback_id, review.id_book),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
                     Surface(
                         color = MaterialTheme.colorScheme.tertiaryContainer,
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_medium_small))
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(
+                                horizontal = dimensionResource(R.dimen.padding_small),
+                                vertical = dimensionResource(R.dimen.padding_extra_small)
+                            ),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Star,
                                 contentDescription = null,
                                 tint = AmberAccent,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(dimensionResource(R.dimen.icon_small))
                             )
                             Text(
-                                text = "${review.rating}/10",
+                                text = stringResource(R.string.format_rating_compact, review.rating),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -210,16 +217,17 @@ private fun ReviewCard(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_chip)))
 
                 Text(
-                    text = review.ulasan?.takeIf { it.isNotBlank() } ?: "Tanpa teks ulasan",
+                    text = review.ulasan?.takeIf { it.isNotBlank() }
+                        ?: stringResource(R.string.review_no_text_short),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
                 Text(
                     text = review.tanggal_ulasan,
                     style = MaterialTheme.typography.labelSmall,

@@ -36,8 +36,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.ui.theme.AmberAccent
 import com.example.readoir.ui.theme.ErrorRed
 import com.example.readoir.viewmodel.ReviewDetailUiState
@@ -74,8 +76,8 @@ fun HalamanDetailReview(
 
     if (showDeleteDialog) {
         ConfirmActionDialog(
-            title = "Hapus Ulasan",
-            message = "Apakah Anda yakin ingin menghapus ulasan ini?",
+            title = stringResource(R.string.dialog_hapus_review_title),
+            message = stringResource(R.string.dialog_hapus_review_message),
             onConfirm = {
                 showDeleteDialog = false
                 reviewViewModel.deleteReview(reviewId) {
@@ -89,7 +91,7 @@ fun HalamanDetailReview(
     Scaffold(
         topBar = {
             ReadoirTopAppBar(
-                title = "Detail Rating & Ulasan",
+                title = stringResource(R.string.title_detail_review),
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack,
                 actions = {
@@ -97,14 +99,14 @@ fun HalamanDetailReview(
                         IconButton(onClick = { onEditClick(reviewId) }) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
-                                contentDescription = "Edit Ulasan",
+                                contentDescription = stringResource(R.string.cd_edit_review),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                         IconButton(onClick = { showDeleteDialog = true }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Hapus Ulasan",
+                                contentDescription = stringResource(R.string.cd_hapus_review),
                                 tint = ErrorRed
                             )
                         }
@@ -131,27 +133,30 @@ fun HalamanDetailReview(
                         .fillMaxSize()
                         .padding(innerPadding)
                         .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .padding(dimensionResource(R.dimen.padding_large)),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
                 ) {
                     if (book != null) {
                         Card(
                             onClick = { onOpenBookDetail(book.id_book) },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_medium)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
-                                modifier = Modifier.padding(16.dp),
+                                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 BookCoverImage(
                                     coverUrl = book.cover_url,
                                     contentDescription = book.judul,
-                                    modifier = Modifier.size(width = 64.dp, height = 92.dp)
+                                    modifier = Modifier.size(
+                                        width = dimensionResource(R.dimen.cover_medium_width),
+                                        height = dimensionResource(R.dimen.cover_medium_height)
+                                    )
                                 )
-                                Spacer(modifier = Modifier.width(14.dp))
+                                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_medium_large)))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = book.judul,
@@ -166,7 +171,7 @@ fun HalamanDetailReview(
                                         )
                                     }
                                     if (book.status_baca.isNotBlank()) {
-                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_chip)))
                                         StatusBadge(status = book.status_baca)
                                     }
                                 }
@@ -175,13 +180,13 @@ fun HalamanDetailReview(
                     }
 
                     Card(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_extra_large)),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -189,44 +194,45 @@ fun HalamanDetailReview(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "Skor Penilaian",
+                                    text = stringResource(R.string.review_section_skor),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "${rev.rating} / 10",
+                                    text = stringResource(R.string.format_rating_spaced, rev.rating),
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = AmberAccent
                                 )
                             }
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_tiny))) {
                                 (1..10).forEach { idx ->
                                     Icon(
                                         imageVector = if (idx <= rev.rating) Icons.Default.Star else Icons.Outlined.StarBorder,
                                         contentDescription = null,
                                         tint = AmberAccent,
-                                        modifier = Modifier.size(22.dp)
+                                        modifier = Modifier.size(dimensionResource(R.dimen.icon_medium_large))
                                     )
                                 }
                             }
 
-                            HorizontalDivider()
+                            HorizontalDivider(thickness = dimensionResource(R.dimen.divider_thickness))
 
                             Text(
-                                text = "Ulasan Evaluasi",
+                                text = stringResource(R.string.review_section_ulasan),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = rev.ulasan?.takeIf { it.isNotBlank() } ?: "Tidak ada teks ulasan.",
+                                text = rev.ulasan?.takeIf { it.isNotBlank() }
+                                    ?: stringResource(R.string.review_no_text_full),
                                 style = MaterialTheme.typography.bodyMedium
                             )
 
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_extra_small)))
                             Text(
-                                text = "Tanggal ulasan: ${rev.tanggal_ulasan}",
+                                text = stringResource(R.string.review_date_label, rev.tanggal_ulasan),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

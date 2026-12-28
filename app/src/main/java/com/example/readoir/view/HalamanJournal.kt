@@ -33,10 +33,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.example.readoir.R
 import com.example.readoir.modeldata.JournalItem
 import com.example.readoir.viewmodel.JournalListUiState
 import com.example.readoir.viewmodel.JournalViewModel
@@ -75,7 +77,7 @@ fun HalamanJournal(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Tambah Jurnal")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_tambah_journal))
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -86,17 +88,17 @@ fun HalamanJournal(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = dimensionResource(R.dimen.padding_large))
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
 
             AppSearchBar(
                 query = journalViewModel.searchQuery,
                 onQueryChange = { journalViewModel.onSearchQueryChange(it) },
-                placeholder = "Cari judul jurnal atau isi catatan..."
+                placeholder = stringResource(R.string.search_journal_placeholder)
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
 
             when (val state = journalViewModel.listUiState) {
                 is JournalListUiState.Loading -> LoadingIndicator()
@@ -106,16 +108,15 @@ fun HalamanJournal(
                 )
                 is JournalListUiState.Success -> {
                     if (state.journals.isEmpty()) {
-                        val emptyMsg = if (journalViewModel.searchQuery.isNotBlank()) {
-                            "Jurnal tidak ditemukan"
-                        } else {
-                            "Belum ada catatan jurnal"
-                        }
+                        val emptyMsg = stringResource(
+                            if (journalViewModel.searchQuery.isNotBlank()) R.string.empty_journal_search
+                            else R.string.empty_journal_list
+                        )
                         EmptyStateView(message = emptyMsg)
                     } else {
                         LazyColumn(
-                            contentPadding = PaddingValues(bottom = 88.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            contentPadding = PaddingValues(bottom = dimensionResource(R.dimen.padding_fab_bottom)),
+                            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small_medium))
                         ) {
                             items(state.journals, key = { it.id_journal }) { item ->
                                 JournalCard(
@@ -138,14 +139,14 @@ private fun JournalCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_card)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.elevation_small)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_large)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_chip))
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -160,7 +161,7 @@ private fun JournalCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_small)))
                 Text(
                     text = journal.tanggal_dibuat,
                     style = MaterialTheme.typography.labelSmall,
@@ -169,7 +170,7 @@ private fun JournalCard(
             }
 
             Text(
-                text = journal.book?.judul ?: "Buku #${journal.id_book}",
+                text = journal.book?.judul ?: stringResource(R.string.book_fallback_id, journal.id_book),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.SemiBold,
@@ -188,13 +189,13 @@ private fun JournalCard(
             if (!journal.kutipan.isNullOrBlank()) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
                 ) {
                     Icon(
                         imageVector = Icons.Default.FormatQuote,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(dimensionResource(R.dimen.icon_small))
                     )
                     Text(
                         text = "\"${journal.kutipan}\"",
@@ -208,24 +209,27 @@ private fun JournalCard(
             }
 
             if (!journal.file_path.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_tiny)))
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(6.dp)
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.corner_small))
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(
+                            horizontal = dimensionResource(R.dimen.padding_small),
+                            vertical = dimensionResource(R.dimen.padding_extra_small)
+                        ),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
                     ) {
                         Icon(
                             imageVector = Icons.Default.AttachFile,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(dimensionResource(R.dimen.icon_extra_small))
                         )
                         Text(
-                            text = "Memiliki lampiran lokal",
+                            text = stringResource(R.string.journal_has_attachment),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontWeight = FontWeight.Medium
