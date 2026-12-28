@@ -38,10 +38,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
+import com.example.readoir.R
 import com.example.readoir.ui.theme.ErrorRed
 import com.example.readoir.ui.theme.StatusCompleted
 import com.example.readoir.ui.theme.StatusCurrentlyReading
@@ -69,7 +71,7 @@ fun ReadoirTopAppBar(
                 IconButton(onClick = onNavigateUp) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Kembali"
+                        contentDescription = stringResource(R.string.cd_kembali)
                     )
                 }
             }
@@ -85,7 +87,7 @@ fun ReadoirTopAppBar(
 @Composable
 fun LoadingIndicator(
     modifier: Modifier = Modifier,
-    message: String = "Memuat data..."
+    message: String = stringResource(R.string.loading_default)
 ) {
     Box(
         modifier = modifier.fillMaxSize(),
@@ -96,7 +98,7 @@ fun LoadingIndicator(
             verticalArrangement = Arrangement.Center
         ) {
             CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
@@ -115,7 +117,7 @@ fun ErrorView(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(dimensionResource(R.dimen.padding_huge)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -123,9 +125,9 @@ fun ErrorView(
             imageVector = Icons.Default.ErrorOutline,
             contentDescription = null,
             tint = ErrorRed,
-            modifier = Modifier.size(48.dp)
+            modifier = Modifier.size(dimensionResource(R.dimen.icon_state_error))
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
@@ -133,9 +135,9 @@ fun ErrorView(
             color = MaterialTheme.colorScheme.onSurface
         )
         if (onRetry != null) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_large)))
             Button(onClick = onRetry) {
-                Text("Coba Lagi")
+                Text(stringResource(R.string.btn_coba_lagi))
             }
         }
     }
@@ -149,7 +151,7 @@ fun EmptyStateView(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(dimensionResource(R.dimen.padding_huge)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -157,9 +159,9 @@ fun EmptyStateView(
             imageVector = Icons.Default.Inbox,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(56.dp)
+            modifier = Modifier.size(dimensionResource(R.dimen.icon_state_empty))
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,
@@ -183,7 +185,7 @@ fun AppSearchBar(
         leadingIcon = {
             Icon(
                 imageVector = Icons.Default.Search,
-                contentDescription = "Cari"
+                contentDescription = stringResource(R.string.cd_cari)
             )
         },
         trailingIcon = {
@@ -191,13 +193,13 @@ fun AppSearchBar(
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Hapus pencarian"
+                        contentDescription = stringResource(R.string.cd_hapus_pencarian)
                     )
                 }
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_large)),
         modifier = modifier.fillMaxWidth()
     )
 }
@@ -217,7 +219,7 @@ fun StatusBadge(
 
     Surface(
         color = badgeColor.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.corner_medium_small)),
         modifier = modifier
     ) {
         Text(
@@ -225,7 +227,10 @@ fun StatusBadge(
             color = badgeColor,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+            modifier = Modifier.padding(
+                horizontal = dimensionResource(R.dimen.padding_small),
+                vertical = dimensionResource(R.dimen.padding_extra_small)
+            )
         )
     }
 }
@@ -234,7 +239,7 @@ fun StatusBadge(
 fun ConfirmActionDialog(
     title: String,
     message: String,
-    confirmText: String = "Ya, Hapus",
+    confirmText: String = stringResource(R.string.btn_ya_hapus),
     confirmColor: Color = ErrorRed,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
@@ -253,7 +258,7 @@ fun ConfirmActionDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal")
+                Text(stringResource(R.string.btn_batal))
             }
         }
     )
@@ -265,7 +270,7 @@ fun BookCoverImage(
     contentDescription: String,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(dimensionResource(R.dimen.corner_medium))
     if (coverUrl.isNullOrBlank()) {
         BookCoverPlaceholder(modifier = modifier.clip(shape))
     } else {
@@ -290,7 +295,7 @@ private fun BookCoverPlaceholder(modifier: Modifier = Modifier) {
             imageVector = Icons.AutoMirrored.Filled.MenuBook,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(dimensionResource(R.dimen.icon_large))
         )
     }
 }

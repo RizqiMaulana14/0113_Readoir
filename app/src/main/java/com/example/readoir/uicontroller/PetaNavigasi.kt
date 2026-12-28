@@ -1,5 +1,6 @@
 package com.example.readoir.uicontroller
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
@@ -20,7 +21,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.readoir.R
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -84,7 +87,7 @@ import com.example.readoir.viewmodel.TrackerViewModel
 
 private data class BottomNavItem(
     val route: String,
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val icon: ImageVector
 )
 
@@ -104,11 +107,11 @@ fun ReadoirApp(
     val currentRoute = navBackStackEntry?.destination?.route
 
     val bottomNavItems = listOf(
-        BottomNavItem(DestinasiHome.route, "Beranda", Icons.Default.Home),
-        BottomNavItem(DestinasiLibrary.route, "Buku", Icons.AutoMirrored.Filled.LibraryBooks),
-        BottomNavItem(DestinasiTracker.route, "Tracker", Icons.Default.Timer),
-        BottomNavItem(DestinasiJournal.route, "Jurnal", Icons.Default.Book),
-        BottomNavItem(DestinasiProfile.route, "Profil", Icons.Default.Person)
+        BottomNavItem(DestinasiHome.route, R.string.nav_beranda, Icons.Default.Home),
+        BottomNavItem(DestinasiLibrary.route, R.string.nav_buku, Icons.AutoMirrored.Filled.LibraryBooks),
+        BottomNavItem(DestinasiTracker.route, R.string.nav_tracker, Icons.Default.Timer),
+        BottomNavItem(DestinasiJournal.route, R.string.nav_jurnal, Icons.Default.Book),
+        BottomNavItem(DestinasiProfile.route, R.string.nav_profil, Icons.Default.Person)
     )
 
     val mainTabRoutes = bottomNavItems.map { it.route }
@@ -146,9 +149,10 @@ fun ReadoirApp(
     Scaffold(
         topBar = {
             if (showMainChrome) {
-                val title = bottomNavItems.firstOrNull { it.route == currentRoute }?.label ?: "Readoir"
+                val titleRes = bottomNavItems.firstOrNull { it.route == currentRoute }?.labelRes
+                    ?: R.string.app_name
                 ReadoirTopAppBar(
-                    title = title,
+                    title = stringResource(titleRes),
                     canNavigateBack = false
                 )
             }
@@ -160,11 +164,12 @@ fun ReadoirApp(
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ) {
                     bottomNavItems.forEach { item ->
+                        val label = stringResource(item.labelRes)
                         NavigationBarItem(
                             selected = currentRoute == item.route,
                             onClick = { navigateToTab(item.route) },
-                            icon = { Icon(item.icon, contentDescription = item.label) },
-                            label = { Text(item.label) },
+                            icon = { Icon(item.icon, contentDescription = label) },
+                            label = { Text(label) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
