@@ -44,6 +44,9 @@ class TrackerViewModel(
     var availableBooks by mutableStateOf<List<BookItem>>(emptyList())
         private set
 
+    var selectedBookSessions by mutableStateOf<List<ReadingSessionItem>>(emptyList())
+        private set
+
     var isSubmitting by mutableStateOf(false)
         private set
 
@@ -102,6 +105,19 @@ class TrackerViewModel(
         }
     }
 
+    fun loadSessionsForBook(idBook: Int?) {
+        if (idBook == null || idBook <= 0) {
+            selectedBookSessions = emptyList()
+            return
+        }
+        viewModelScope.launch {
+            repositoryTracker.getSessions(idBook = idBook)
+                .onSuccess { list ->
+                    selectedBookSessions = list
+                }
+        }
+    }
+
     fun saveSession(
         sessionId: Int?,
         selectedBookId: Int?,
@@ -135,7 +151,13 @@ class TrackerViewModel(
                 "Halaman akhir tidak boleh melebihi total halaman buku ($totalBookPages)"
             durasiMenitText.trim().isNotEmpty() && (duration == null || duration !in 1..1440) ->
                 "Durasi membaca harus antara 1 hingga 1440 menit (maksimal 24 jam)"
-            else -> null
+            else -> validateChronology(
+                bookId = selectedBookId,
+                excludeSessionId = sessionId,
+                tanggalMembaca = trimmedDate,
+                halamanAwal = startPage,
+                halamanAkhir = endPage
+            )
         }
 
         if (validationError != null) {
@@ -209,8 +231,39 @@ class TrackerViewModel(
         detailUiState = SessionDetailUiState.Loading
         searchQuery = ""
         availableBooks = emptyList()
+        selectedBookSessions = emptyList()
         isSubmitting = false
         clearMessages()
+    }
+
+    private fun validateChronology(
+        bookId: Int,
+        excludeSessionId: Int?,
+        tanggalMembaca: String,
+        halamanAwal: Int,
+        halamanAkhir: Int
+    ): String? {
+        val otherSessions = selectedBookSessions.filter {
+            it.id_book == bookId && it.id_session != excludeSessionId
+        }
+        for (other in otherSessions) {
+            val isLaterInBook =
+                (halamanAkhir > other.halaman_akhir && halamanAwal >= other.halaman_awal) ||
+                    (halamanAwal >= other.halaman_akhir && halamanAkhir > other.halaman_awal)
+
+            if (isLaterInBook && tanggalMembaca < other.tanggal_membaca) {
+                return "Tanggal membaca tidak boleh lebih awal dari sesi halaman sebelumnya (${other.halaman_awal}–${other.halaman_akhir} pada ${other.tanggal_membaca})"
+            }
+
+            val isEarlierInBook =
+                (halamanAkhir < other.halaman_akhir && halamanAwal <= other.halaman_awal) ||
+                    (halamanAkhir <= other.halaman_awal && halamanAwal < other.halaman_akhir)
+
+            if (isEarlierInBook && tanggalMembaca > other.tanggal_membaca) {
+                return "Tanggal membaca tidak boleh lebih baru dari sesi halaman selanjutnya (${other.halaman_awal}–${other.halaman_akhir} pada ${other.tanggal_membaca})"
+            }
+        }
+        return null
     }
 
     private fun isValidCalendarDate(dateStr: String): Boolean {
