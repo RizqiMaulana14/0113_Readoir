@@ -76,7 +76,13 @@ fun HalamanTambahEditTracker(
         trackerViewModel.loadBooksForForm()
         if (sessionId != null) {
             trackerViewModel.loadSessionDetail(sessionId)
+        } else {
+            trackerViewModel.loadSessionsForBook(null)
         }
+    }
+
+    LaunchedEffect(selectedBookId) {
+        trackerViewModel.loadSessionsForBook(selectedBookId)
     }
 
     val detailState = trackerViewModel.detailUiState
