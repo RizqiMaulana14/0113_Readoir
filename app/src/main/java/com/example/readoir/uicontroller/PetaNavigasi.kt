@@ -1,6 +1,5 @@
 package com.example.readoir.uicontroller
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
@@ -87,7 +86,7 @@ import com.example.readoir.viewmodel.TrackerViewModel
 
 private data class BottomNavItem(
     val route: String,
-    @param:StringRes val labelRes: Int,
+    val labelRes: Int,
     val icon: ImageVector
 )
 
